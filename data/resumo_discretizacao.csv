@@ -1,0 +1,11 @@
+variavel_original,variavel_discretizada,min,q33,q67,max,faixa_1,faixa_2,faixa_3
+Previous qualification (grade),Nota_Qualif_Previa,95.0,128.0,136.0,190.0,Baixo (1478),Medio (1475),Alto (1471)
+Admission grade,Nota_Admissao,95.0,120.0,130.8,190.0,Baixo (1477),Medio (1473),Alto (1474)
+Age at enrollment,Faixa_Etaria,17.0,19.0,22.0,70.0,Jovem (1952),Jovem_Adulto (1095),Adulto (1377)
+Curricular units 1st sem (approved),Aprovacoes_1Sem,0.0,4.0,6.0,26.0,Baixo (1707),Medio (1894),Alto (823)
+Curricular units 1st sem (grade),Nota_1Sem,0.0,11.57,13.0,18.88,Baixo (1482),Medio (1538),Alto (1404)
+Curricular units 2nd sem (approved),Aprovacoes_2Sem,0.0,4.0,6.0,20.0,Baixo (1881),Medio (1691),Alto (852)
+Curricular units 2nd sem (grade),Nota_2Sem,0.0,11.36,13.0,18.57,Baixo (1475),Medio (1583),Alto (1366)
+Unemployment rate,Taxa_Desemprego,7.6,10.8,12.7,16.2,Baixo (1997),Medio (1278),Alto (1149)
+Inflation rate,Taxa_Inflacao,-0.8,0.5,1.4,3.7,Baixo (1730),Medio (1307),Alto (1387)
+GDP,PIB,-4.06,-0.92,1.74,3.51,Baixo (1711),Medio (1486),Alto (1227)

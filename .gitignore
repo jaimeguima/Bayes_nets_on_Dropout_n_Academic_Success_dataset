@@ -1,0 +1,63 @@
+# ==============================================================================
+# Python & Ambientes Virtuais
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+.venv/
+venv/
+ENV/
+env/
+
+# ==============================================================================
+# Jupyter Notebook
+# ==============================================================================
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# ==============================================================================
+# Dados brutos compactados e pacotes temporários
+# (mantém os CSVs em data/ versionados para reprodutibilidade)
+# ==============================================================================
+data/*.zip
+latex_overleaf.zip
+
+# ==============================================================================
+# LaTeX (arquivos auxiliares de compilação)
+# ==============================================================================
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+
+# ==============================================================================
+# Sistema Operacional & IDEs
+# ==============================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

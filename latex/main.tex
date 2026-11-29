@@ -1,0 +1,321 @@
+\documentclass[12pt,a4paper]{article}
+
+% ==============================================================================
+% PACOTES E CONFIGURAÇÕES GERAIS (COMPATÍVEL COM OVERLEAF / PDFLATEX)
+% ==============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{geometry}
+\geometry{left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm}
+
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+% Comando auxiliar para destacar trechos a preencher nas próximas etapas
+\newcommand{\pendente}[1]{%
+    \begin{quote}
+        \color{red!70!black}\textbf{[A COMPLETAR]} #1
+    \end{quote}
+}
+
+% ==============================================================================
+% DADOS DO DOCUMENTO
+% ==============================================================================
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    {\large UNIVERSIDADE FEDERAL DE MINAS GERAIS (UFMG) \par}
+    {\normalsize Departamento de Engenharia Elétrica \par}
+    {\normalsize Fundamentos de Inteligência Artificial \par}
+    \vspace{2.5cm}
+    \rule{\linewidth}{0.5mm} \\[0.5cm]
+    {\huge \bfseries Trabalho Prático III: Redes Bayesianas \par}
+    \vspace{0.3cm}
+    {\Large Modelagem Probabilística da Evasão e do Sucesso Acadêmico no Ensino Superior \par}
+    \rule{\linewidth}{0.5mm} \\[1.5cm]
+
+    \textbf{Integrantes do Grupo:} \\
+    Nome Completo do Aluno 1 (Matrícula: XXXXXXXXXX) \\
+    Nome Completo do Aluno 2 (Matrícula: XXXXXXXXXX) \\
+    Nome Completo do Aluno 3 (Matrícula: XXXXXXXXXX) \\[1.5cm]
+
+    \textbf{Professores:} \\
+    Prof. Cristiano Castro \\
+    Prof. João Pedro Campos \\[2.5cm]
+
+    \vfill
+    {\large Belo Horizonte, MG \\ \today \par}
+\end{titlepage}
+
+% ==============================================================================
+% SEÇÃO 1: INTRODUÇÃO
+% ==============================================================================
+\section{Introdução}
+
+Redes bayesianas são modelos gráficos probabilísticos que representam um conjunto de variáveis aleatórias e suas relações de dependência condicional por meio de um grafo acíclico dirigido (DAG -- \textit{Directed Acyclic Graph}) \citep{campos2025rbs}. Cada nó do grafo corresponde a uma variável do domínio, enquanto as arestas direcionadas codificam dependências diretas e a ausência de arestas expressa independências condicionais. A distribuição conjunta de todas as variáveis é fatorada pelo produto das distribuições de probabilidade condicional (CPTs) associadas a cada nó:
+\begin{equation}
+    P(X_1, X_2, \dots, X_n) = \prod_{i=1}^{n} P(X_i \mid \text{Pa}(X_i)),
+\end{equation}
+em que $\text{Pa}(X_i)$ denota o conjunto de pais do nó $X_i$ no DAG.
+
+Neste trabalho,passamos pelo ciclo completo de modelagem com redes bayesianas, da definição do problema e pré-processamento ao aprendizado estrutural e de parâmetros \citep{campos2025bnsl}, inferência e explicabilidade \citep{campos2025rbs}, aplicado ao problema de evasão e sucesso acadêmico no ensino superior. A implementação computacional utiliza a biblioteca \texttt{pgmpy} \citep{ankan2015pgmpy} em Python, junto com um \textit{notebook} reproduzível para todas as etapas.
+
+=
+\section{Tarefa 1: Descrição do Domínio e Pré-processamento}
+
+\subsection{Domínio dos Dados Escolhidos}
+O conjunto de dados selecionado é o \textit{Predict Students' Dropout and Academic Success} (ID 697 no repositório UCI Machine Learning Repository), originalmente disponibilizado por \citet{realinho2021uci} e analisado em \citet{martins2021early}. Os dados reúnem registros reais de estudantes de graduação de diferentes períodos do dia em cursos do Instituto Politécnico de Portalegre, em Portugal, acompanhados ao longo do ciclo normal de duração dos cursos.
+
+A base contém \textbf{4.424 instâncias} e \textbf{36 atributos preditores} além da variável-alvo Target, atendendo ao critério de menos que 60 variáveis. Os atributos abrangem cinco dimensões principais:
+\begin{enumerate}
+    \item \textbf{Perfil demográfico e socioeconômico:} idade na matrícula, gênero, estado civil, deslocamento residencial, nacionalidade e escolaridade/ocupação dos pais;
+    \item \textbf{Histórico prévio e ingresso:} nota e tipo de qualificação prévia, modo de ingresso, ordem de preferência na candidatura, curso e turno;
+    \item \textbf{Situação financeira:} status de bolsista, regularidade das mensalidades e condição de devedor;
+    \item \textbf{Desempenho acadêmico:} unidades curriculares creditadas, matriculadas, avaliadas, aprovadas, sem avaliação e média das notas nos 1º e 2º semestres;
+    \item \textbf{Contexto macroeconômico:} taxa de desemprego, taxa de inflação e variação do Produto Interno Bruto (PIB) vigentes no ingresso da coorte.
+\end{enumerate}
+
+A variável-alvo \texttt{Situacao\_Final} possui três classes mutuamente exclusivas ao término da duração do curso: \textbf{Graduado} (\textit{Graduate}: 2.209 estudantes; 49,9\%), \textbf{Evadido} (\textit{Dropout}: 1.421 estudantes; 32,1\%) e \textbf{Matriculado} (\textit{Enrolled}: 794 estudantes; 17,9\%), conforme mostra a Figura~\ref{fig:distribuicao_target}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/distribuicao_target.png}
+    \caption{Distribuição das classes \texttt{Situacao\_Final} nas 4.424 instâncias da base.}
+    \label{fig:distribuicao_target}
+\end{figure}
+
+\subsection{Tratamento de Valores Faltantes e Códigos Implícitos}
+Na auditoria inicial da base bruta, constatou-se a ausência de valores nulos e de duplicatas, além da presença de uma tabulação residual no cabeçalho da coluna \texttt{Daytime/evening attendance}, que foi normalizada.
+
+Porém, é mostrado no dicionário oficial da base que existem categorias de códigos para representar desconhecimento ou ausência de preenchimento :
+\begin{itemize}
+    \item \texttt{Mother's qualification == 34} (\textit{Unknown}): 130 registros;
+    \item \texttt{Father's qualification == 34} (\textit{Unknown}): 112 registros;
+    \item \texttt{Mother's occupation == 99} (\textit{blank}): 17 registros;
+    \item \texttt{Father's occupation == 99} (\textit{blank}): 19 registros.
+\end{itemize}
+Em vez de descartar esses valores, optamos por preservar essa informação, apenas substituindo pelo rótulo \texttt{Desconhecido} nas variáveis de escolaridade parental, mantendo todas as 4.424 amostras.
+
+\subsection{Codificação Semântica das Categorias}
+A base de dados original contém variáveis com muitas categorias diferentes (como 17 cursos, 18 formas de ingresso, até 34 níveis de escolaridade parental e 46 tipos de ocupação). No contexto de redes bayesianas discretas, trabalhar com esse excesso de categorias torna as tabelas de probabilidade condicional excessivamente grandes e complexas, além de pulverizar os dados, deixando muitas combinações sem registros suficientes para uma boa estimação.
+
+Assim, realizou-se o agrupamento semântico dessas variáveis em macrocategorias:
+\begin{itemize}
+    \item \textbf{Variáveis binárias:} mapeadas para rótulos descritivos em português (\texttt{Sim}/\texttt{Nao}, \texttt{Feminino}/\texttt{Masculino}, \texttt{Diurno}/\texttt{Noturno});
+    \item \textbf{\texttt{Area\_Curso} (4 níveis):} agregação dos 17 cursos originais em \textit{Saúde}, \textit{Engenharia\_Agrarias}, \textit{Gestao\_Negocios} e \textit{Comunicacao\_Artes\_Educacao};
+    \item \textbf{\texttt{Modo\_Ingresso} (4 níveis):} consolidação dos 18 códigos de ingresso em \textit{Contingente\_Geral}, \textit{Maiores\_23}, \textit{Transferencia\_Mudanca} e \textit{Especial\_Diploma\_Outro};
+    \item \textbf{\texttt{Escolaridade\_Mae} e \texttt{Escolaridade\_Pai} (4 níveis):} agrupamento em \textit{Basico}, \textit{Secundario\_Tecnico}, \textit{Superior} e \textit{Desconhecido};
+    \item \textbf{\texttt{Estado\_Civil} e \texttt{Qualificacao\_Previa} (3 níveis cada):} consolidação de categorias raras em classes coerentes.
+\end{itemize}
+
+\subsection{Discretização das Variáveis Contínuas}
+As variáveis contínuas e numéricas elegíveis foram discretizadas em \textbf{três faixas por quantis}, produzindo os estados \texttt{Baixo}, \texttt{Medio} e \texttt{Alto} e, para a idade na matrícula, \texttt{Jovem}, \texttt{Jovem\_Adulto} e \texttt{Adulto}. A escolha de quantis garante equilíbrio amostral aproximado entre os intervalos, evitando faixas vazias mesmo em distribuições assimétricas como a idade e as notas semestrais (Figura~\ref{fig:discretizacao_quantis}).
+
+Por outro lado, contagens curriculares inflacionadas por zeros, como as \textit{unidades creditadas} ($>87\%$ de zeros) e \textit{unidades sem avaliação} ($>93\%$ de zeros), bem como \textit{unidades matriculadas}, não admitem três bordas de quantis distintas e foram descartadas na etapa de seleção de atributos. A Tabela~\ref{tab:discretizacao} detalha os pontos de corte obtidos.
+
+\begin{table}[H]
+    \centering
+    \caption{Resumo da discretização em três faixas por quantis (tercis) das variáveis contínuas/numéricas.}
+    \label{tab:discretizacao}
+    \small
+    \begin{tabular}{llcccc}
+        \toprule
+        \textbf{Variável Original} & \textbf{Nome no Modelo} & \textbf{Mín.} & \textbf{$Q_{33}$} & \textbf{$Q_{67}$} & \textbf{Máx.} \\
+        \midrule
+        Previous qualification (grade)     & \texttt{Nota\_Qualif\_Previa} & 95,00  & 128,00 & 136,00 & 190,00 \\
+        Admission grade                    & \texttt{Nota\_Admissao}      & 95,00  & 120,00 & 130,80 & 190,00 \\
+        Age at enrollment                  & \texttt{Faixa\_Etaria}       & 17,00  & 19,00  & 22,00  & 70,00  \\
+        Curricular units 1st sem (approved)& \texttt{Aprovacoes\_1Sem}    & 0,00   & 4,00   & 6,00   & 26,00  \\
+        Curricular units 1st sem (grade)   & \texttt{Nota\_1Sem}          & 0,00   & 11,57  & 13,00  & 18,88  \\
+        Curricular units 2nd sem (approved)& \texttt{Aprovacoes\_2Sem}    & 0,00   & 4,00   & 6,00   & 20,00  \\
+        Curricular units 2nd sem (grade)   & \texttt{Nota\_2Sem}          & 0,00   & 11,36  & 13,00  & 18,57  \\
+        Unemployment rate                  & \texttt{Taxa\_Desemprego}    & 7,60   & 10,80  & 12,70  & 16,20  \\
+        Inflation rate                     & \texttt{Taxa\_Inflacao}      & -0,80  & 0,50   & 1,40   & 3,70   \\
+        GDP                                & \texttt{PIB}                 & -4,06  & -0,92  & 1,74   & 3,51   \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/discretizacao_quantis.png}
+    \caption{Histogramas e limiares de corte dos tercis ($Q_{33}$ e $Q_{67}$) para quatro variáveis representativas.}
+    \label{fig:discretizacao_quantis}
+\end{figure}
+
+\subsection{Seleção de Variáveis e Redução de Redundância}
+Para manter o aprendizado estrutural e a inferência tratáveis, avaliou-se a relevância de cada variável pré-processada por meio da \textbf{Informação Mútua} em relação à variável-alvo \texttt{Situacao\_Final}. Atributos quase constantes como \texttt{Internacional} (97,5\% \textit{Nao}) e \texttt{Necessidades\_Especiais} (98,8\% \textit{Nao}) e variáveis redundantes de menor poder informativo foram removidos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figures/informacao_mutua_features.png}
+    \caption{Ranking de Informação Mútua entre as variáveis pré-processadas e \texttt{Situacao\_Final}.}
+    \label{fig:informacao_mutua}
+\end{figure}
+
+O conjunto final selecionado para a modelagem da Rede Bayesiana possui \textbf{17 variáveis} (16 atributos + \texttt{Situacao\_Final}), preservando todas as dimensões do problema:
+\begin{itemize}
+    \item \textbf{Demográficas/Familiares:} \texttt{Faixa\_Etaria}, \texttt{Genero}, \texttt{Deslocado}, \texttt{Escolaridade\_Mae};
+    \item \textbf{Ingresso/Curso:} \texttt{Area\_Curso}, \texttt{Turno}, \texttt{Modo\_Ingresso}, \texttt{Nota\_Admissao};
+    \item \textbf{Financeiras:} \texttt{Bolsista}, \texttt{Devedor}, \texttt{Mensalidades\_Em\_Dia};
+    \item \textbf{Acadêmicas:} \texttt{Aprovacoes\_1Sem}, \texttt{Nota\_1Sem}, \texttt{Aprovacoes\_2Sem}, \texttt{Nota\_2Sem};
+    \item \textbf{Macroeconômica e Alvo:} \texttt{Taxa\_Desemprego} e \texttt{Situacao\_Final}.
+\end{itemize}
+
+\subsection{Perguntas de Interesse Formuladas}
+No contexto do problema de permanência estudantil, formulam-se três perguntas que a Rede Bayesiana deverá responder por meio de inferência probabilística:
+\begin{enumerate}
+    \item \textbf{Risco financeiro e desempenho inicial:} \textit{Dado que um estudante apresenta mensalidades atrasadas (\texttt{Mensalidades\_Em\_Dia = Nao}) e baixo desempenho no 1º semestre (\texttt{Aprovacoes\_1Sem = Baixo} e \texttt{Nota\_1Sem = Baixo}), qual é a probabilidade posterior de evasão (\texttt{Situacao\_Final = Evadido}) em comparação com a probabilidade da base (32,1\%)?}
+    \item \textbf{Efeito da assistência estudantil:} \textit{Como a condição de bolsista (\texttt{Bolsista = Sim}) altera a probabilidade de graduação quando controlada pelo turno de estudo e pela escolaridade materna?}
+    \item \textbf{Perfil de ingresso não tradicional:} \textit{Para estudantes adultos que entrarem pelo regime \texttt{Maiores\_23} no turno noturno, em quanto um bom aproveitamento inicial no 1º semestre e a adimplência financeira reduzem o risco de evasão?}
+\end{enumerate}
+
+% ==============================================================================
+% SEÇÃO 3: TAREFA 2 - ESTRUTURA ELICITADA MANUALMENTE
+% ==============================================================================
+\section{Tarefa 2: Elicitação Manual da Estrutura da Rede}
+
+Antes da execução de algoritmos de aprendizado automático, propõe-se um DAG baseado no conhecimento prévio sobre o processo acadêmico e socioeconômico no ensino superior.
+
+\subsection{Justificativa das Relações Esperadas}
+\pendente{Explicar a ordenação causal/temporal esperada entre os blocos de variáveis:
+(1) Variáveis de contexto socioeconômico e ingresso (\texttt{Escolaridade\_Mae}, \texttt{Faixa\_Etaria}, \texttt{Modo\_Ingresso}, \texttt{Nota\_Admissao}, \texttt{Area\_Curso}, \texttt{Turno}) precedem o desempenho universitário;
+(2) Condições financeiras (\texttt{Bolsista}, \texttt{Devedor}, \texttt{Mensalidades\_Em\_Dia}) influenciam tanto a continuidade acadêmica quanto diretamente \texttt{Situacao\_Final};
+(3) Progressão acadêmica temporal: desempenho no 1º semestre (\texttt{Aprovacoes\_1Sem}, \texttt{Nota\_1Sem}) influencia o 2º semestre (\texttt{Aprovacoes\_2Sem}, \texttt{Nota\_2Sem}), que por sua vez incide diretamente sobre \texttt{Situacao\_Final}.}
+
+\subsection{Representação Gráfica da Estrutura Elicitada}
+% Exemplo de esquema inicial em TikZ (ajuste os nós e arestas conforme sua modelagem):
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        node distance=1.2cm and 1.4cm,
+        var/.style={rectangle, rounded corners=3pt, draw=black!80, fill=blue!6, font=\scriptsize\ttfamily, align=center, inner sep=4pt},
+        target/.style={rectangle, rounded corners=3pt, draw=red!70!black, thick, fill=red!8, font=\scriptsize\ttfamily\bfseries, align=center, inner sep=5pt},
+        edge/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+    ]
+        \node[var] (esc) {Escolaridade\_Mae};
+        \node[var, right=of esc] (nota_adm) {Nota\_Admissao};
+        \node[var, below=of esc] (idade) {Faixa\_Etaria};
+        \node[var, right=of idade] (modo) {Modo\_Ingresso};
+        \node[var, below=of idade] (bolsa) {Bolsista};
+        \node[var, right=of bolsa] (mens) {Mensalidades\_Em\_Dia};
+
+        \node[var, right=1.6cm of nota_adm] (ap1) {Aprovacoes\_1Sem};
+        \node[var, below=of ap1] (n1) {Nota\_1Sem};
+        \node[var, right=1.4cm of ap1] (ap2) {Aprovacoes\_2Sem};
+        \node[var, below=of ap2] (n2) {Nota\_2Sem};
+        \node[target, right=1.6cm of $(ap2)!0.5!(n2)$] (alvo) {Situacao\_Final};
+
+        \draw[edge] (esc) -- (nota_adm);
+        \draw[edge] (esc) -- (bolsa);
+        \draw[edge] (idade) -- (modo);
+        \draw[edge] (nota_adm) -- (ap1);
+        \draw[edge] (bolsa) -- (mens);
+        \draw[edge] (ap1) -- (n1);
+        \draw[edge] (ap1) -- (ap2);
+        \draw[edge] (n1) -- (n2);
+        \draw[edge] (ap2) -- (n2);
+        \draw[edge] (ap2) -- (alvo);
+        \draw[edge] (n2) -- (alvo);
+        \draw[edge] (mens) to[bend right=18] (alvo);
+    \end{tikzpicture}%
+    }
+    \caption{Esboço ilustrativo do DAG elicitado manualmente (substituir/expandir com todas as arestas definidas pelo grupo na Tarefa 2).}
+    \label{fig:dag_manual}
+\end{figure}
+
+% ==============================================================================
+% SEÇÃO 4: TAREFA 3 - APRENDIZADO ESTRUTURAL
+% ==============================================================================
+\section{Tarefa 3: Aprendizado Estrutural e Comparação}
+
+\subsection{Algoritmos Empregados}
+\pendente{Descrever brevemente os dois algoritmos de aprendizado estrutural utilizados em \texttt{pgmpy}:
+1) \textbf{Hill-Climbing com score BIC:} busca gulosa local no espaço de DAGs (adição, remoção e reversão de arestas) maximizando o Critério de Informação Bayesiano (BIC), que equilibra verossimilhança e penalização pela complexidade do modelo;
+2) \textbf{Segundo algoritmo à escolha do grupo:} por exemplo, algoritmo \textbf{PC} (baseado em testes de independência condicional $\chi^2$ / $G^2$) ou \textbf{Tree-Augmented / Chow-Liu} ou \textbf{Hill-Climbing com score BDeu}.}
+
+\subsection{Estruturas Aprendidas}
+\pendente{Inserir as figuras dos DAGs aprendidos pelos dois algoritmos e sumarizar número de nós, número de arestas e escores obtidos.}
+
+\subsection{Comparação com a Estrutura Elicitada Manualmente}
+\pendente{Discutir:
+- Onde os algoritmos concordaram com a intuição da Tarefa 2 (ex.: dependência forte entre 1º semestre, 2º semestre e \texttt{Situacao\_Final}, ou relação entre \texttt{Devedor} e \texttt{Mensalidades\_Em\_Dia});
+- Onde discordaram (ex.: inversões de direção em classes de equivalência de Markov, ausência de arestas fracas penalizadas pelo BIC, ou conexões espúrias/indiretas entre atributos demográficos e curso);
+- Possíveis razões teóricas e empíricas para as diferenças.}
+
+% ==============================================================================
+% SEÇÃO 5: TAREFA 4 - ESTIMAÇÃO DE PARÂMETROS E INFERÊNCIA
+% ==============================================================================
+\section{Tarefa 4: Estimação de Parâmetros e Inferência}
+
+\subsection{Estimação das Tabelas de Probabilidade Condicional (CPTs)}
+\pendente{Explicar o método escolhido (Estimação por Máxima Verossimilhança -- MLE ou Estimação Bayesiana com \textit{prior} de Dirichlet / BDeu) e justificar sua escolha (por exemplo, o uso de \textit{priors} BDeu evita probabilidades exatamente nulas em configurações raras de pais). Apresentar ao menos uma CPT ilustrativa obtida.}
+
+\subsection{Inferência Probabilística para as Perguntas de Interesse}
+\pendente{Apresentar os resultados de inferência exata (ex.: \texttt{VariableElimination} em \texttt{pgmpy}) respondendo às três perguntas formuladas na Seção~2.6, acompanhados de tabela comparativa com as distribuições a priori e a posteriori sob diferentes conjuntos de evidências.}
+
+\begin{table}[H]
+    \centering
+    \caption{Modelo de tabela para os resultados de inferência (preencher na Tarefa 4).}
+    \label{tab:inferencia_resultados}
+    \small
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Cenário / Evidência} & \textbf{$P(\text{Graduado})$} & \textbf{$P(\text{Evadido})$} & \textbf{$P(\text{Matriculado})$} \\
+        \midrule
+        Sem evidências (Priori) & 0,499 & 0,321 & 0,179 \\
+        Pergunta 1 (Cenário A)  & -- & -- & -- \\
+        Pergunta 2 (Cenário B)  & -- & -- & -- \\
+        Pergunta 3 (Cenário C)  & -- & -- & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% ==============================================================================
+% SEÇÃO 6: TAREFA 5 - EXPLICABILIDADE DA REDE
+% ==============================================================================
+\section{Tarefa 5: Explicabilidade de Predições}
+
+\pendente{Selecionar um caso específico (por exemplo, um estudante com alta probabilidade predita de evasão ou graduação) e explicá-lo por meio de propriedades da Rede Bayesiana:
+\begin{enumerate}
+    \item Análise do \textbf{Markov Blanket} do nó \texttt{Situacao\_Final} (pais, filhos e co-pais que tornam o alvo condicionalmente independente das demais variáveis);
+    \item \textbf{Caminhos de influência} e d-separação que propagam a evidência até a variável-alvo;
+    \item \textbf{Análise de sensibilidade} e/ou \textbf{contrafactuais} (intervenções do tipo $do(X = x)$ avaliando qual mudança mínima reverteria a predição);
+    \item \textbf{Explicação em linguagem natural} sintetizando os fatores determinantes da inferência.
+\end{enumerate}}
+
+% ==============================================================================
+% SEÇÃO 7: CONCLUSÃO
+% ==============================================================================
+\section{Conclusão}
+
+\pendente{Sintetizar os principais achados do trabalho: adequação das Redes Bayesianas ao domínio educacional, impacto do pré-processamento e da discretização por quantis, convergências entre conhecimento de domínio e aprendizado automático, e utilidade prática das inferências e explicações para políticas de retenção estudantil.}
+
+% ==============================================================================
+% REFERÊNCIAS BIBLIOGRÁFICAS
+% ==============================================================================
+\bibliographystyle{apalike}
+\bibliography{referencias}
+
+\end{document}
