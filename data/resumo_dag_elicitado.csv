@@ -1,0 +1,18 @@
+no,bloco,estados,pais,grau_entrada,configuracoes_pais,parametros_livres
+Genero,Demográfico,2,-,0,1,1
+Faixa_Etaria,Demográfico,3,-,0,1,2
+Escolaridade_Mae,Demográfico,4,-,0,1,3
+Taxa_Desemprego,Macroeconômico,3,-,0,1,2
+Area_Curso,Ingresso,4,Genero,1,2,6
+Modo_Ingresso,Ingresso,4,Faixa_Etaria,1,3,9
+Deslocado,Demográfico,2,Faixa_Etaria,1,3,3
+Bolsista,Financeiro,2,"Escolaridade_Mae, Faixa_Etaria, Taxa_Desemprego",3,36,36
+Turno,Ingresso,2,"Area_Curso, Faixa_Etaria",2,12,12
+Nota_Admissao,Ingresso,3,"Escolaridade_Mae, Modo_Ingresso",2,16,32
+Devedor,Financeiro,2,"Bolsista, Deslocado, Taxa_Desemprego",3,12,12
+Aprovacoes_1Sem,Acadêmico,3,"Area_Curso, Faixa_Etaria, Nota_Admissao, Turno",4,72,144
+Mensalidades_Em_Dia,Financeiro,2,"Bolsista, Devedor",2,4,4
+Nota_1Sem,Acadêmico,3,"Aprovacoes_1Sem, Nota_Admissao",2,9,18
+Aprovacoes_2Sem,Acadêmico,3,Aprovacoes_1Sem,1,3,6
+Nota_2Sem,Acadêmico,3,"Aprovacoes_2Sem, Nota_1Sem",2,9,18
+Situacao_Final,Alvo,3,"Aprovacoes_2Sem, Faixa_Etaria, Mensalidades_Em_Dia, Nota_2Sem",4,54,108

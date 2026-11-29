@@ -23,6 +23,9 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
 
+% Permite espaçamento extra nas linhas com nomes longos de variáveis em \texttt
+\setlength{\emergencystretch}{3em}
+
 \hypersetup{
     colorlinks=true,
     linkcolor=blue!60!black,
@@ -78,9 +81,11 @@ Redes bayesianas são modelos gráficos probabilísticos que representam um conj
 \end{equation}
 em que $\text{Pa}(X_i)$ denota o conjunto de pais do nó $X_i$ no DAG.
 
-Neste trabalho,passamos pelo ciclo completo de modelagem com redes bayesianas, da definição do problema e pré-processamento ao aprendizado estrutural e de parâmetros \citep{campos2025bnsl}, inferência e explicabilidade \citep{campos2025rbs}, aplicado ao problema de evasão e sucesso acadêmico no ensino superior. A implementação computacional utiliza a biblioteca \texttt{pgmpy} \citep{ankan2015pgmpy} em Python, junto com um \textit{notebook} reproduzível para todas as etapas.
+Neste trabalho, passamos pelo ciclo completo de modelagem com redes bayesianas, da definição do problema e pré-processamento ao aprendizado estrutural e de parâmetros \citep{campos2025bnsl}, inferência e explicabilidade \citep{campos2025rbs}, aplicado ao problema de evasão e sucesso acadêmico no ensino superior. A implementação computacional utiliza a biblioteca \texttt{pgmpy} \citep{ankan2015pgmpy} em Python, junto com um \textit{notebook} reproduzível para todas as etapas.
 
-=
+% ==============================================================================
+% SEÇÃO 2: TAREFA 1 - DOMÍNIO E PRÉ-PROCESSAMENTO
+% ==============================================================================
 \section{Tarefa 1: Descrição do Domínio e Pré-processamento}
 
 \subsection{Domínio dos Dados Escolhidos}
@@ -164,6 +169,7 @@ Por outro lado, contagens curriculares inflacionadas por zeros, como as \textit{
 \end{figure}
 
 \subsection{Seleção de Variáveis e Redução de Redundância}
+\label{sec:selecao}
 Para manter o aprendizado estrutural e a inferência tratáveis, avaliou-se a relevância de cada variável pré-processada por meio da \textbf{Informação Mútua} em relação à variável-alvo \texttt{Situacao\_Final}. Atributos quase constantes como \texttt{Internacional} (97,5\% \textit{Nao}) e \texttt{Necessidades\_Especiais} (98,8\% \textit{Nao}) e variáveis redundantes de menor poder informativo foram removidos.
 
 \begin{figure}[H]
@@ -183,6 +189,7 @@ O conjunto final selecionado para a modelagem da Rede Bayesiana possui \textbf{1
 \end{itemize}
 
 \subsection{Perguntas de Interesse Formuladas}
+\label{sec:perguntas}
 No contexto do problema de permanência estudantil, formulam-se três perguntas que a Rede Bayesiana deverá responder por meio de inferência probabilística:
 \begin{enumerate}
     \item \textbf{Risco financeiro e desempenho inicial:} \textit{Dado que um estudante apresenta mensalidades atrasadas (\texttt{Mensalidades\_Em\_Dia = Nao}) e baixo desempenho no 1º semestre (\texttt{Aprovacoes\_1Sem = Baixo} e \texttt{Nota\_1Sem = Baixo}), qual é a probabilidade posterior de evasão (\texttt{Situacao\_Final = Evadido}) em comparação com a probabilidade da base (32,1\%)?}
@@ -195,55 +202,206 @@ No contexto do problema de permanência estudantil, formulam-se três perguntas 
 % ==============================================================================
 \section{Tarefa 2: Elicitação Manual da Estrutura da Rede}
 
-Antes da execução de algoritmos de aprendizado automático, propõe-se um DAG baseado no conhecimento prévio sobre o processo acadêmico e socioeconômico no ensino superior.
+Antes da execução de qualquer algoritmo de aprendizado estrutural, propôs-se um DAG construído apenas com conhecimento prévio sobre o processo acadêmico e socioeconômico no ensino superior. Os dados foram consultados somente para obter o número de estados de cada variável, necessário para contabilizar os parâmetros das CPTs. A estrutura cobre as 17 variáveis selecionadas na Seção~\ref{sec:selecao} e está codificada no script \texttt{src/parte2\_estrutura\_elicitada.py}, que valida a aciclicidade do grafo, calcula suas propriedades e exporta a lista de arestas (\texttt{data/arestas\_elicitadas.csv}) usada na comparação da Tarefa~3.
+
+\subsection{Princípios Adotados na Elicitação}
+\label{sec:principios_elicitacao}
+Três princípios orientaram a construção do grafo:
+\begin{enumerate}
+    \item \textbf{Ordenação temporal.} As variáveis foram organizadas em camadas que seguem a trajetória do estudante: (i) características anteriores ao ingresso e contexto exógeno (\texttt{Genero}, \texttt{Faixa\_Etaria}, \texttt{Escolaridade\_Mae}, \texttt{Taxa\_Desemprego}); (ii) condições no momento da matrícula (\texttt{Area\_Curso}, \texttt{Modo\_Ingresso}, \texttt{Turno}, \texttt{Nota\_Admissao}, \texttt{Deslocado}, \texttt{Bolsista}); (iii) situação financeira durante o curso (\texttt{Devedor}, \texttt{Mensalidades\_Em\_Dia}); (iv) desempenho no 1º semestre; (v) desempenho no 2º semestre; e (vi) o desfecho \texttt{Situacao\_Final}. Uma aresta só pode partir de uma camada para outra igual ou posterior, de modo que nenhum efeito precede a sua causa.
+    \item \textbf{Leitura causal das arestas.} Cada aresta $X \rightarrow Y$ representa um mecanismo plausível pelo qual $X$ influencia diretamente $Y$. Associações que podem ser explicadas por um ancestral comum ou por um caminho já existente não receberam aresta própria.
+    \item \textbf{Parcimônia.} O número de pais de cada nó foi limitado a quatro. O tamanho de uma CPT cresce com o produto das cardinalidades dos pais; com mais pais, muitas configurações teriam poucos ou nenhum registro entre as 4.424 amostras.
+\end{enumerate}
 
 \subsection{Justificativa das Relações Esperadas}
-\pendente{Explicar a ordenação causal/temporal esperada entre os blocos de variáveis:
-(1) Variáveis de contexto socioeconômico e ingresso (\texttt{Escolaridade\_Mae}, \texttt{Faixa\_Etaria}, \texttt{Modo\_Ingresso}, \texttt{Nota\_Admissao}, \texttt{Area\_Curso}, \texttt{Turno}) precedem o desempenho universitário;
-(2) Condições financeiras (\texttt{Bolsista}, \texttt{Devedor}, \texttt{Mensalidades\_Em\_Dia}) influenciam tanto a continuidade acadêmica quanto diretamente \texttt{Situacao\_Final};
-(3) Progressão acadêmica temporal: desempenho no 1º semestre (\texttt{Aprovacoes\_1Sem}, \texttt{Nota\_1Sem}) influencia o 2º semestre (\texttt{Aprovacoes\_2Sem}, \texttt{Nota\_2Sem}), que por sua vez incide diretamente sobre \texttt{Situacao\_Final}.}
+\label{sec:justificativa_elicitacao}
+As 28 arestas propostas estão listadas na Tabela~\ref{tab:arestas_elicitadas}, agrupadas pelo tipo de relação. A seguir, discute-se o raciocínio de cada grupo.
+
+\paragraph{Perfil de ingresso.} \texttt{Faixa\_Etaria} é a variável demográfica com maior número de filhos. O regime \textit{Maiores\_23} é, por definição, restrito a candidatos com mais de 23 anos, o que torna a aresta \texttt{Faixa\_Etaria} $\rightarrow$ \texttt{Modo\_Ingresso} praticamente determinística para essa categoria. Estudantes mais velhos frequentemente já trabalham, o que favorece o turno noturno, e costumam ter residência estabelecida, o que reduz a chance de se deslocarem para estudar. A oferta de turno noturno também depende do curso (\texttt{Area\_Curso} $\rightarrow$ \texttt{Turno}), e a escolha da área é segmentada por gênero, com predominância feminina em Saúde e Educação e masculina em Engenharia (\texttt{Genero} $\rightarrow$ \texttt{Area\_Curso}). A nota de admissão depende do regime de acesso, pois cada regime usa provas e escalas próprias, e da escolaridade materna, que funciona como indicador do capital cultural da família.
+
+\paragraph{Bloco financeiro.} A bolsa é concedida por carência econômica e, por isso, recebe três pais. A escolaridade dos pais é um indicador indireto da renda familiar (\texttt{Escolaridade\_Mae} $\rightarrow$ \texttt{Bolsista}). A taxa de desemprego do ano de ingresso também altera a renda das famílias: com mais desemprego, mais estudantes ficam abaixo do limite de renda exigido (\texttt{Taxa\_Desemprego} $\rightarrow$ \texttt{Bolsista}). Como essa variável é uma taxa nacional, comum a toda a coorte, a aresta representa um efeito agregado, e não a situação de emprego de cada estudante. A faixa etária muda a renda considerada na candidatura: o estudante jovem depende da renda dos pais, enquanto o adulto frequentemente já tem renda própria e um agregado familiar independente (\texttt{Faixa\_Etaria} $\rightarrow$ \texttt{Bolsista}). A condição de devedor resulta do balanço entre renda e despesas, com três causas: a bolsa reduz o risco de dívida, morar fora de casa acrescenta custos de alojamento e transporte, e uma taxa de desemprego elevada reduz a renda das famílias. Essas causas convergem em \texttt{Devedor}. O atraso das mensalidades (propinas) é tratado como consequência tanto das dívidas acumuladas quanto da ausência de bolsa. \texttt{Devedor} e \texttt{Mensalidades\_Em\_Dia} poderiam ser vistos como dois indicadores de uma mesma restrição financeira latente; a direção \texttt{Devedor} $\rightarrow$ \texttt{Mensalidades\_Em\_Dia} foi escolhida porque a dívida é a condição mais ampla e o atraso das mensalidades é a sua manifestação junto à instituição.
+
+\paragraph{Desempenho acadêmico.} A nota de admissão resume a preparação anterior ao curso e deve influenciar tanto o número de unidades curriculares aprovadas quanto a média do 1º semestre. A área do curso altera a carga e a dificuldade das unidades, e o turno noturno, associado a estudantes que trabalham, reduz o tempo disponível para estudo. A faixa etária também atua diretamente sobre as aprovações: estudantes mais velhos estão há mais tempo afastados da escola e frequentemente conciliam o curso com trabalho e família, mesmo quando estudam no turno diurno. O turno, portanto, não basta para representar esse efeito. Em cada semestre, a aresta \texttt{Aprovacoes} $\rightarrow$ \texttt{Nota} decorre da forma como a média é calculada: ela considera apenas as unidades aprovadas e vale zero quando não há aprovações (na base original, isso ocorre exatamente nos 718 estudantes sem aprovações no 1º semestre). Por fim, as arestas \texttt{Aprovacoes\_1Sem} $\rightarrow$ \texttt{Aprovacoes\_2Sem} e \texttt{Nota\_1Sem} $\rightarrow$ \texttt{Nota\_2Sem} representam a persistência do ritmo e do nível de desempenho entre semestres consecutivos.
+
+\paragraph{Desfecho.} \texttt{Situacao\_Final} recebe quatro pais. O desempenho no 2º semestre é o registro mais recente do progresso do estudante: a ausência de aprovações sinaliza abandono, poucas aprovações sinalizam atraso na conclusão (classe \textit{Matriculado}) e notas altas indicam progressão regular até a graduação. A aresta direta \texttt{Mensalidades\_Em\_Dia} $\rightarrow$ \texttt{Situacao\_Final} representa o efeito administrativo da inadimplência, que pode impedir a renovação da matrícula independentemente do desempenho. Já \texttt{Faixa\_Etaria} $\rightarrow$ \texttt{Situacao\_Final} representa mecanismos cujas variáveis intermediárias não fazem parte do modelo: o vínculo de emprego, as responsabilidades familiares (o \texttt{Estado\_Civil} foi removido na seleção de variáveis e não há informação sobre filhos) e o custo de oportunidade de continuar estudando. Em uma rede bayesiana, uma aresta direta indica uma influência que não passa pelas demais variáveis do modelo; ela não exige que o mecanismo seja imediato. A aresta expressa, portanto, a hipótese de que um estudante adulto e um jovem com o mesmo desempenho semestral e a mesma situação de pagamento ainda têm riscos de evasão diferentes, porque o adulto concilia o curso com trabalho e família.
+
+\begin{table}[H]
+    \centering
+    \caption{Arestas da estrutura elicitada manualmente e respectiva justificativa.}
+    \label{tab:arestas_elicitadas}
+    \footnotesize
+    \begin{tabular}{@{}r p{7.0cm} p{7.0cm}@{}}
+        \toprule
+        \textbf{\#} & \textbf{Aresta} & \textbf{Justificativa} \\
+        \midrule
+        \multicolumn{3}{@{}l}{\textit{Perfil de ingresso}} \\
+        1 & \texttt{Faixa\_Etaria} $\rightarrow$ \texttt{Modo\_Ingresso} & O regime \textit{Maiores\_23} exige idade superior a 23 anos. \\
+        2 & \texttt{Faixa\_Etaria} $\rightarrow$ \texttt{Turno} & Estudantes mais velhos trabalham e escolhem o noturno. \\
+        3 & \texttt{Faixa\_Etaria} $\rightarrow$ \texttt{Deslocado} & Jovens saem de casa para estudar; adultos já estão fixados. \\
+        4 & \texttt{Genero} $\rightarrow$ \texttt{Area\_Curso} & A escolha da área é segmentada por gênero. \\
+        5 & \texttt{Area\_Curso} $\rightarrow$ \texttt{Turno} & Apenas alguns cursos são oferecidos no noturno. \\
+        6 & \texttt{Modo\_Ingresso} $\rightarrow$ \texttt{Nota\_Admissao} & Cada regime usa critérios e escalas de seleção próprios. \\
+        7 & \texttt{Escolaridade\_Mae} $\rightarrow$ \texttt{Nota\_Admissao} & Capital cultural familiar e preparação pré-universitária. \\
+        \midrule
+        \multicolumn{3}{@{}l}{\textit{Bloco financeiro}} \\
+        8 & \texttt{Escolaridade\_Mae} $\rightarrow$ \texttt{Bolsista} & Escolaridade como indicador de renda; bolsa por carência. \\
+        9 & \texttt{Taxa\_Desemprego} $\rightarrow$ \texttt{Bolsista} & Desemprego alto aumenta o número de famílias elegíveis. \\
+        10 & \texttt{Faixa\_Etaria} $\rightarrow$ \texttt{Bolsista} & Jovens dependem da renda dos pais; adultos, da própria. \\
+        11 & \texttt{Bolsista} $\rightarrow$ \texttt{Devedor} & A bolsa reduz o risco de acumular dívidas. \\
+        12 & \texttt{Deslocado} $\rightarrow$ \texttt{Devedor} & Custos adicionais de alojamento e transporte. \\
+        13 & \texttt{Taxa\_Desemprego} $\rightarrow$ \texttt{Devedor} & Desemprego alto reduz a renda das famílias. \\
+        14 & \texttt{Bolsista} $\rightarrow$ \texttt{Mensalidades\_Em\_Dia} & A bolsa é paga em dinheiro; seu valor mínimo é calculado a partir da propina. \\
+        15 & \texttt{Devedor} $\rightarrow$ \texttt{Mensalidades\_Em\_Dia} & A dívida se manifesta no atraso das propinas. \\
+        \midrule
+        \multicolumn{3}{@{}l}{\textit{Desempenho acadêmico}} \\
+        16 & \texttt{Nota\_Admissao} $\rightarrow$ \texttt{Aprovacoes\_1Sem} & Melhor preparação leva a mais aprovações. \\
+        17 & \texttt{Nota\_Admissao} $\rightarrow$ \texttt{Nota\_1Sem} & Melhor preparação leva a notas mais altas. \\
+        18 & \texttt{Area\_Curso} $\rightarrow$ \texttt{Aprovacoes\_1Sem} & Carga e dificuldade das unidades variam por área. \\
+        19 & \texttt{Turno} $\rightarrow$ \texttt{Aprovacoes\_1Sem} & Conciliar trabalho e estudo reduz as aprovações. \\
+        20 & \texttt{Faixa\_Etaria} $\rightarrow$ \texttt{Aprovacoes\_1Sem} & Mais tempo fora da escola; trabalho e família. \\
+        21 & \texttt{Aprovacoes\_1Sem} $\rightarrow$ \texttt{Nota\_1Sem} & A média só considera unidades aprovadas. \\
+        22 & \texttt{Aprovacoes\_1Sem} $\rightarrow$ \texttt{Aprovacoes\_2Sem} & Persistência do ritmo de aprovação. \\
+        23 & \texttt{Nota\_1Sem} $\rightarrow$ \texttt{Nota\_2Sem} & Persistência do nível de desempenho. \\
+        24 & \texttt{Aprovacoes\_2Sem} $\rightarrow$ \texttt{Nota\_2Sem} & Mesma relação da aresta 21, no 2º semestre. \\
+        \midrule
+        \multicolumn{3}{@{}l}{\textit{Desfecho}} \\
+        25 & \texttt{Aprovacoes\_2Sem} $\rightarrow$ \texttt{Situacao\_Final} & Sem aprovações, evasão; com poucas, atraso. \\
+        26 & \texttt{Nota\_2Sem} $\rightarrow$ \texttt{Situacao\_Final} & Notas altas indicam conclusão no prazo. \\
+        27 & \texttt{Mensalidades\_Em\_Dia} $\rightarrow$ \texttt{Situacao\_Final} & A inadimplência pode impedir a renovação da matrícula. \\
+        28 & \texttt{Faixa\_Etaria} $\rightarrow$ \texttt{Situacao\_Final} & Trabalho e família, ausentes do modelo, pesam mais para adultos. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
 \subsection{Representação Gráfica da Estrutura Elicitada}
-% Exemplo de esquema inicial em TikZ (ajuste os nós e arestas conforme sua modelagem):
+A Figura~\ref{fig:dag_manual} apresenta o DAG completo. O tempo avança de cima para baixo; o bloco acadêmico ocupa a parte direita do desenho e o bloco financeiro a parte esquerda. Com essa disposição, os três canais de influência sobre \texttt{Situacao\_Final} (desempenho, situação financeira e idade) ficam visualmente separados.
+
 \begin{figure}[H]
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
-        node distance=1.2cm and 1.4cm,
-        var/.style={rectangle, rounded corners=3pt, draw=black!80, fill=blue!6, font=\scriptsize\ttfamily, align=center, inner sep=4pt},
-        target/.style={rectangle, rounded corners=3pt, draw=red!70!black, thick, fill=red!8, font=\scriptsize\ttfamily\bfseries, align=center, inner sep=5pt},
-        edge/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+        x={(0cm,-0.65cm)}, y={(1.75cm,0cm)},
+        no/.style={rectangle, rounded corners=3pt, draw=black!75, font=\footnotesize\ttfamily, align=center, inner sep=4pt, minimum height=0.55cm},
+        demo/.style={no, fill=blue!12},
+        ingr/.style={no, fill=green!12},
+        fin/.style={no, fill=orange!18},
+        acad/.style={no, fill=violet!12},
+        macro/.style={no, fill=black!10},
+        alvo/.style={no, draw=red!70!black, very thick, fill=red!12, font=\footnotesize\ttfamily\bfseries},
+        aresta/.style={-{Stealth[length=2.4mm]}, semithick, draw=black!70}
     ]
-        \node[var] (esc) {Escolaridade\_Mae};
-        \node[var, right=of esc] (nota_adm) {Nota\_Admissao};
-        \node[var, below=of esc] (idade) {Faixa\_Etaria};
-        \node[var, right=of idade] (modo) {Modo\_Ingresso};
-        \node[var, below=of idade] (bolsa) {Bolsista};
-        \node[var, right=of bolsa] (mens) {Mensalidades\_Em\_Dia};
+        % Camada T0: pré-ingresso e contexto exógeno
+        \node[demo]  (gen)  at (0.0, 6.2)  {Genero};
+        \node[demo]  (esc)  at (0.0, 4.0)  {Escolaridade\_Mae};
+        \node[demo]  (ida)  at (0.0, 1.8)  {Faixa\_Etaria};
+        \node[macro] (des)  at (0.0, -1.0) {Taxa\_Desemprego};
+        % Camada T1: ingresso
+        \node[ingr]  (area) at (3.6, 6.2)  {Area\_Curso};
+        \node[ingr]  (modo) at (3.6, 3.0)  {Modo\_Ingresso};
+        \node[demo]  (desl) at (3.6, 1.1)  {Deslocado};
+        \node[fin]   (bol)  at (3.6, -0.3) {Bolsista};
+        % Camada T1/T2: turno, admissão e dívida
+        \node[ingr]  (tur)  at (7.2, 6.2)  {Turno};
+        \node[ingr]  (adm)  at (7.2, 3.8)  {Nota\_Admissao};
+        \node[fin]   (dev)  at (7.2, -1.0) {Devedor};
+        % Camadas T3-T5: semestres e mensalidades
+        \node[acad]  (ap1)  at (10.8, 5.4) {Aprovacoes\_1Sem};
+        \node[fin]   (men)  at (10.8, -0.3){Mensalidades\_Em\_Dia};
+        \node[acad]  (ap2)  at (14.2, 5.4) {Aprovacoes\_2Sem};
+        \node[acad]  (n1)   at (14.2, 3.0) {Nota\_1Sem};
+        \node[acad]  (n2)   at (17.2, 3.0) {Nota\_2Sem};
+        % Desfecho
+        \node[alvo]  (alvo) at (20.6, 1.8) {Situacao\_Final};
 
-        \node[var, right=1.6cm of nota_adm] (ap1) {Aprovacoes\_1Sem};
-        \node[var, below=of ap1] (n1) {Nota\_1Sem};
-        \node[var, right=1.4cm of ap1] (ap2) {Aprovacoes\_2Sem};
-        \node[var, below=of ap2] (n2) {Nota\_2Sem};
-        \node[target, right=1.6cm of $(ap2)!0.5!(n2)$] (alvo) {Situacao\_Final};
+        % Perfil de ingresso
+        \draw[aresta] (ida) -- (modo);
+        \draw[aresta] (ida) -- (tur);
+        \draw[aresta] (ida) -- (desl);
+        \draw[aresta] (gen) -- (area);
+        \draw[aresta] (area) -- (tur);
+        \draw[aresta] (modo) -- (adm);
+        \draw[aresta] (esc) -- (adm);
+        % Bloco financeiro
+        \draw[aresta] (esc) -- (bol);
+        \draw[aresta] (des) -- (bol);
+        \draw[aresta] (ida) -- (bol);
+        \draw[aresta] (bol) -- (dev);
+        \draw[aresta] (desl) -- (dev);
+        \draw[aresta] (des) -- (dev);
+        \draw[aresta] (bol) -- (men);
+        \draw[aresta] (dev) -- (men);
+        % Desempenho acadêmico
+        \draw[aresta] (adm) -- (ap1);
+        \draw[aresta] (adm) -- (n1);
+        \draw[aresta] (area) -- (ap1);
+        \draw[aresta] (tur) -- (ap1);
+        \draw[aresta, rounded corners=6pt] (ida) -- (8.4cm,-2.6cm) -- (ap1);
+        \draw[aresta] (ap1) -- (n1);
+        \draw[aresta] (ap1) -- (ap2);
+        \draw[aresta] (n1) -- (n2);
+        \draw[aresta] (ap2) -- (n2);
+        % Desfecho
+        \draw[aresta] (ap2) -- (alvo);
+        \draw[aresta] (n2) -- (alvo);
+        \draw[aresta] (men) -- (alvo);
+        \draw[aresta] (ida) -- (alvo);
 
-        \draw[edge] (esc) -- (nota_adm);
-        \draw[edge] (esc) -- (bolsa);
-        \draw[edge] (idade) -- (modo);
-        \draw[edge] (nota_adm) -- (ap1);
-        \draw[edge] (bolsa) -- (mens);
-        \draw[edge] (ap1) -- (n1);
-        \draw[edge] (ap1) -- (ap2);
-        \draw[edge] (n1) -- (n2);
-        \draw[edge] (ap2) -- (n2);
-        \draw[edge] (ap2) -- (alvo);
-        \draw[edge] (n2) -- (alvo);
-        \draw[edge] (mens) to[bend right=18] (alvo);
+        % Legenda (coordenadas absolutas em cm)
+        \begin{scope}[x=1cm, y=1cm, every node/.style={font=\footnotesize, text height=1.5ex, text depth=0.25ex}]
+            \node[demo,  minimum width=0.4cm] at (-3.0, -14.6) {}; \node[anchor=west] at (-2.7, -14.6) {Demográfico};
+            \node[ingr,  minimum width=0.4cm] at (-0.2, -14.6) {}; \node[anchor=west] at (0.1, -14.6) {Ingresso};
+            \node[fin,   minimum width=0.4cm] at (2.6, -14.6) {}; \node[anchor=west] at (2.9, -14.6) {Financeiro};
+            \node[acad,  minimum width=0.4cm] at (5.4, -14.6) {}; \node[anchor=west] at (5.7, -14.6) {Acadêmico};
+            \node[macro, minimum width=0.4cm] at (8.2, -14.6) {}; \node[anchor=west] at (8.5, -14.6) {Macroeconômico};
+            \node[alvo,  minimum width=0.4cm] at (11.8, -14.6) {}; \node[anchor=west] at (12.1, -14.6) {Alvo};
+        \end{scope}
     \end{tikzpicture}%
     }
-    \caption{Esboço ilustrativo do DAG elicitado manualmente (substituir/expandir com todas as arestas definidas pelo grupo na Tarefa 2).}
+    \caption{DAG elicitado manualmente para as 17 variáveis do modelo (28 arestas). As cores indicam o bloco de cada variável; o tempo avança de cima para baixo.}
     \label{fig:dag_manual}
 \end{figure}
+
+\subsection{Propriedades da Estrutura Elicitada}
+\label{sec:propriedades_elicitada}
+A Tabela~\ref{tab:resumo_elicitada} resume as principais propriedades do grafo. Com 28 arestas e no máximo quatro pais por nó, a rede elicitada requer 416 parâmetros livres, contra 26.873.855 da distribuição conjunta completa das 17 variáveis. A redução de cinco ordens de grandeza ilustra o ganho da fatoração em CPTs locais. A maior CPT é a de \texttt{Aprovacoes\_1Sem}: são 72 configurações de pais, ou cerca de 61 registros por configuração em média. A média esconde configurações raras, como estudantes jovens no turno noturno, cujas probabilidades serão estimadas com poucos registros; esse ponto é tratado na escolha do estimador da Tarefa~4. As CPTs seguintes em tamanho são as de \texttt{Situacao\_Final} (54 configurações), \texttt{Bolsista} (36 configurações) e \texttt{Nota\_Admissao} (16 configurações).
+
+\begin{table}[H]
+    \centering
+    \caption{Propriedades estruturais do DAG elicitado manualmente.}
+    \label{tab:resumo_elicitada}
+    \small
+    \begin{tabular}{@{}lr@{}}
+        \toprule
+        \textbf{Propriedade} & \textbf{Valor} \\
+        \midrule
+        Número de nós                                        & 17 \\
+        Número de arestas                                    & 28 \\
+        Grau de entrada máximo                               & 4 \\
+        Parâmetros livres da rede                            & 416 \\
+        Parâmetros livres da distribuição conjunta completa  & 26.873.855 \\
+        Número de v-estruturas                               & 17 \\
+        Arestas com direção não identificável (CPDAG)        & 3 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Classe de equivalência de Markov.} DAGs diferentes podem codificar exatamente o mesmo conjunto de independências condicionais. Esses DAGs formam uma classe de equivalência de Markov, caracterizada pelo mesmo esqueleto e pelas mesmas v-estruturas \citep{campos2025bnsl}. A estrutura elicitada contém 17 v-estruturas, por exemplo \texttt{Area\_Curso} $\rightarrow$ \texttt{Turno} $\leftarrow$ \texttt{Faixa\_Etaria} e as três formadas pelos pais de \texttt{Bolsista}. Ao converter o DAG em seu grafo parcialmente dirigido (CPDAG), apenas três arestas ficam sem orientação: \texttt{Genero}--\texttt{Area\_Curso}, \texttt{Faixa\_Etaria}--\texttt{Deslocado} e \texttt{Faixa\_Etaria}--\texttt{Modo\_Ingresso}. As outras 25 são compelidas pelas v-estruturas. Esse resultado é relevante para a Tarefa~3: um algoritmo baseado em escore equivalente, como o BIC, não consegue distinguir as duas orientações dessas três arestas. Uma inversão de direção nelas não deve, portanto, ser interpretada como discordância de conteúdo.
+
+\paragraph{Markov blanket do alvo.} Como \texttt{Situacao\_Final} não tem filhos nem co-pais na estrutura elicitada, o seu Markov blanket coincide com o conjunto de pais: \{\texttt{Aprovacoes\_2Sem}, \texttt{Nota\_2Sem}, \texttt{Mensalidades\_Em\_Dia}, \texttt{Faixa\_Etaria}\}. Dado esse conjunto, o desfecho fica condicionalmente independente de todas as demais variáveis. Por exemplo, a condição de bolsista influencia \texttt{Situacao\_Final} apenas pelo caminho financeiro \texttt{Bolsista} $\rightarrow$ (\texttt{Devedor} $\rightarrow$) \texttt{Mensalidades\_Em\_Dia} $\rightarrow$ \texttt{Situacao\_Final}. Do mesmo modo, a nota de admissão só atua sobre o desfecho por meio do desempenho semestral. Há, porém, um segundo caminho entre \texttt{Bolsista} e \texttt{Situacao\_Final}: \texttt{Faixa\_Etaria} é causa comum das duas variáveis. Esse caminho não é causal, mas cria associação entre elas; por isso, a segunda pergunta de interesse deve considerar a faixa etária como fator de confusão. Essas hipóteses serão testadas pela comparação com as estruturas aprendidas.
+
+\subsection{Relações Omitidas e Hipóteses para a Tarefa 3}
+\label{sec:hipoteses_tarefa3}
+Algumas relações plausíveis foram deixadas fora do grafo para manter a parcimônia ou porque a sua direção causal é duvidosa. Elas servem de referência para interpretar eventuais arestas adicionais encontradas pelos algoritmos:
+\begin{itemize}
+    \item \textbf{\texttt{Faixa\_Etaria} -- \texttt{Escolaridade\_Mae}:} estudantes mais velhos pertencem a gerações cujas mães tiveram menos acesso à escola. A associação é real, mas é um efeito de coorte, sem mecanismo causal direto entre as variáveis;
+    \item \textbf{\texttt{Mensalidades\_Em\_Dia} $\rightarrow$ \texttt{Aprovacoes\_2Sem}:} a inadimplência pode bloquear a inscrição em exames ou o lançamento de notas. Optou-se por representar o efeito administrativo apenas pela aresta direta sobre o desfecho;
+    \item \textbf{\texttt{Turno} $\rightarrow$ \texttt{Bolsista}:} quem estuda no turno diurno tem menos condições de trabalhar e, portanto, menor renda própria, o que aumentaria a necessidade da bolsa e a elegibilidade para ela. A causa de fundo é a condição de estudante trabalhador, que não é observada na base. Considerou-se que a faixa etária, causa comum de \texttt{Turno} e \texttt{Bolsista}, já funciona como indicador dessa condição. Representar o efeito de forma direta exigiria uma variável latente (\textit{Trabalhador\_Estudante}) ou elevaria a CPT de \texttt{Bolsista} para 72 configurações, muitas com poucos registros no turno noturno;
+    \item \textbf{\texttt{Deslocado} $\rightarrow$ \texttt{Nota\_1Sem}:} sair de casa implica perda do apoio familiar e adaptação a uma nova cidade, o que pode prejudicar o desempenho no primeiro semestre. O efeito oposto também é plausível, pois quem se desloca para estudar pode ter escolhido o curso com mais convicção. Como o sinal do efeito é incerto e o custo do deslocamento já está representado pelo caminho financeiro \texttt{Deslocado} $\rightarrow$ \texttt{Devedor}, a relação foi deixada fora do grafo;
+    \item \textbf{\texttt{Bolsista} e \texttt{Genero} sobre o desempenho:} a renovação da bolsa exige aproveitamento mínimo, e diferenças de desempenho por gênero são frequentemente relatadas. Considerou-se, porém, que esses efeitos são em grande parte mediados pela área do curso e pela situação financeira;
+    \item \textbf{\texttt{Aprovacoes\_1Sem} $\rightarrow$ \texttt{Situacao\_Final}:} supôs-se que o 2º semestre absorve a informação do 1º. Como a discretização em tercis perde informação, os algoritmos podem encontrar uma aresta direta adicional.
+\end{itemize}
+
+Com base nessas escolhas, formulam-se as expectativas a verificar na Tarefa~3: (a) a maior concordância deve ocorrer na cadeia acadêmica \texttt{Aprovacoes\_1Sem} $\rightarrow$ \texttt{Aprovacoes\_2Sem} $\rightarrow$ \texttt{Situacao\_Final} e entre aprovações e notas de cada semestre, onde as dependências são fortes; (b) arestas fracas, como \texttt{Taxa\_Desemprego} $\rightarrow$ \texttt{Devedor} e \texttt{Deslocado} $\rightarrow$ \texttt{Devedor}, podem ser removidas pela penalização de complexidade do BIC; e (c) as inversões de direção devem se concentrar nas três arestas reversíveis identificadas no CPDAG.
 
 % ==============================================================================
 % SEÇÃO 4: TAREFA 3 - APRENDIZADO ESTRUTURAL
@@ -273,7 +431,7 @@ Antes da execução de algoritmos de aprendizado automático, propõe-se um DAG 
 \pendente{Explicar o método escolhido (Estimação por Máxima Verossimilhança -- MLE ou Estimação Bayesiana com \textit{prior} de Dirichlet / BDeu) e justificar sua escolha (por exemplo, o uso de \textit{priors} BDeu evita probabilidades exatamente nulas em configurações raras de pais). Apresentar ao menos uma CPT ilustrativa obtida.}
 
 \subsection{Inferência Probabilística para as Perguntas de Interesse}
-\pendente{Apresentar os resultados de inferência exata (ex.: \texttt{VariableElimination} em \texttt{pgmpy}) respondendo às três perguntas formuladas na Seção~2.6, acompanhados de tabela comparativa com as distribuições a priori e a posteriori sob diferentes conjuntos de evidências.}
+\pendente{Apresentar os resultados de inferência exata (ex.: \texttt{VariableElimination} em \texttt{pgmpy}) respondendo às três perguntas formuladas na Seção~\ref{sec:perguntas}, acompanhados de tabela comparativa com as distribuições a priori e a posteriori sob diferentes conjuntos de evidências.}
 
 \begin{table}[H]
     \centering

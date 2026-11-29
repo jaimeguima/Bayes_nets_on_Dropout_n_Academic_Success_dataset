@@ -1,0 +1,29 @@
+origem,destino,relacao,justificativa
+Faixa_Etaria,Modo_Ingresso,Ingresso,O regime Maiores_23 só é acessível a candidatos com mais de 23 anos.
+Faixa_Etaria,Turno,Ingresso,Estudantes mais velhos tendem a trabalhar e a escolher o turno noturno.
+Faixa_Etaria,Deslocado,Ingresso,Jovens recém-saídos do secundário saem de casa para estudar; adultos já estão fixados.
+Genero,Area_Curso,Ingresso,A escolha da área de formação é segmentada por gênero (ex.: Saúde x Engenharia).
+Area_Curso,Turno,Ingresso,Apenas alguns cursos são oferecidos no turno noturno.
+Modo_Ingresso,Nota_Admissao,Ingresso,Cada regime de acesso usa critérios e escalas de seleção diferentes.
+Escolaridade_Mae,Nota_Admissao,Ingresso,O capital cultural familiar influencia a preparação pré-universitária.
+Escolaridade_Mae,Bolsista,Financeiro,A escolaridade dos pais é proxy de renda; a bolsa é concedida por carência econômica.
+Taxa_Desemprego,Bolsista,Financeiro,Desemprego alto reduz a renda das famílias e aumenta o número de candidatos elegíveis à bolsa.
+Faixa_Etaria,Bolsista,Financeiro,"A elegibilidade depende do agregado familiar: jovens pela renda dos pais, adultos pela própria."
+Bolsista,Devedor,Financeiro,A bolsa reduz a chance de o estudante acumular dívidas com a instituição.
+Deslocado,Devedor,Financeiro,Morar fora de casa acrescenta custos de alojamento e transporte.
+Taxa_Desemprego,Devedor,Financeiro,Desemprego alto reduz a renda familiar e dificulta o pagamento de obrigações.
+Bolsista,Mensalidades_Em_Dia,Financeiro,A bolsa é paga em dinheiro; seu valor mínimo é calculado a partir da propina.
+Devedor,Mensalidades_Em_Dia,Financeiro,Endividamento é sinal de restrição financeira que leva ao atraso das propinas.
+Nota_Admissao,Aprovacoes_1Sem,Acadêmico,Melhor preparação prévia leva a mais unidades curriculares aprovadas.
+Nota_Admissao,Nota_1Sem,Acadêmico,Melhor preparação prévia leva a notas mais altas no 1º semestre.
+Area_Curso,Aprovacoes_1Sem,Acadêmico,Número de unidades e grau de dificuldade variam entre áreas.
+Turno,Aprovacoes_1Sem,Acadêmico,Alunos do noturno conciliam trabalho e estudo e aprovam menos unidades.
+Faixa_Etaria,Aprovacoes_1Sem,Acadêmico,Alunos mais velhos estão há mais tempo fora da escola e dividem o tempo com trabalho e família.
+Aprovacoes_1Sem,Nota_1Sem,Acadêmico,"A média é calculada sobre unidades aprovadas: sem aprovações, a nota é zero."
+Aprovacoes_1Sem,Aprovacoes_2Sem,Acadêmico,Persistência temporal do ritmo de aprovação entre semestres.
+Nota_1Sem,Nota_2Sem,Acadêmico,Persistência temporal do nível de desempenho entre semestres.
+Aprovacoes_2Sem,Nota_2Sem,Acadêmico,Mesma relação mecânica entre aprovações e média observada no 1º semestre.
+Aprovacoes_2Sem,Situacao_Final,Desfecho,"Sem aprovações no 2º semestre o estudante tende a evadir; com poucas, a atrasar."
+Nota_2Sem,Situacao_Final,Desfecho,Notas altas indicam progressão regular e conclusão no prazo.
+Mensalidades_Em_Dia,Situacao_Final,Desfecho,A falta de pagamento das propinas pode levar à anulação da matrícula.
+Faixa_Etaria,Situacao_Final,Desfecho,"Estudantes adultos têm mais compromissos externos (trabalho, família) e evadem mais."
