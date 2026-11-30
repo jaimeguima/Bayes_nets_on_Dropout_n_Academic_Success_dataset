@@ -409,18 +409,138 @@ Com base nessas escolhas, formulam-se as expectativas a verificar na Tarefa~3: (
 \section{Tarefa 3: Aprendizado Estrutural e Comparação}
 
 \subsection{Algoritmos Empregados}
-\pendente{Descrever brevemente os dois algoritmos de aprendizado estrutural utilizados em \texttt{pgmpy}:
-1) \textbf{Hill-Climbing com score BIC:} busca gulosa local no espaço de DAGs (adição, remoção e reversão de arestas) maximizando o Critério de Informação Bayesiano (BIC), que equilibra verossimilhança e penalização pela complexidade do modelo;
-2) \textbf{Segundo algoritmo à escolha do grupo:} por exemplo, algoritmo \textbf{PC} (baseado em testes de independência condicional $\chi^2$ / $G^2$) ou \textbf{Tree-Augmented / Chow-Liu} ou \textbf{Hill-Climbing com score BDeu}.}
+O aprendizado estrutural foi realizado sobre os 4.424 registros e as 17 variáveis selecionadas na Tarefa~1, sem impor a ordem temporal da estrutura elicitada. Foram adotados dois métodos apresentados no material da disciplina: Hill-Climbing com BIC e Chow-Liu.
+
+\paragraph{Hill-Climbing com BIC.} O algoritmo realiza uma busca gulosa no espaço de DAGs, avaliando operações de adição, remoção e inversão de arestas que preservem a aciclicidade. O critério empregado foi
+\begin{equation}
+    BIC(G)=\log P(D\mid\hat{\theta}_G)-\frac{k_G}{2}\log n,
+\end{equation}
+em que $k_G$ representa o número de parâmetros livres e $n$ o número de observações. Na convenção adotada, valores maiores são preferíveis. Utilizou-se a biblioteca \texttt{pgmpy}, com limite de quatro pais por nó, lista tabu de tamanho 100, tolerância de $10^{-4}$ e limite de 10.000 iterações. A busca pode convergir para um ótimo local.
+
+\paragraph{Chow-Liu.} O método aproxima a distribuição conjunta por uma estrutura em árvore. Inicialmente, calcula-se a informação mútua empírica entre os 136 pares de variáveis:
+\begin{equation}
+ I(X;Y)=\sum_{x,y}p(x,y)\log\frac{p(x,y)}{p(x)p(y)}.
+\end{equation}
+Em seguida, constrói-se um grafo completo ponderado por esses valores e obtém-se sua árvore geradora máxima pelo algoritmo de Kruskal. As arestas são orientadas a partir de \texttt{Faixa\_Etaria}, escolhida como raiz por ser uma característica anterior ao desempenho acadêmico. Essa escolha não modifica o esqueleto nem estabelece causalidade. A implementação utiliza \texttt{scikit-learn} e \texttt{NetworkX}.
+
+\paragraph{Tentativa com PC-Stable.} Inicialmente, testou-se o PC-Stable com testes de independência condicional qui-quadrado. A Tabela~\ref{tab:pc_sensibilidade} apresenta a análise de sensibilidade realizada. Todas as configurações retornaram ciclos no componente direcionado, impossibilitando uma extensão DAG que preservasse todas as orientações. Optou-se pelo Chow-Liu em vez de modificar arbitrariamente as arestas. Esse resultado é específico dos dados, parâmetros e implementação utilizados, não constituindo evidência de uma falha geral do PC.
+
+\begin{table}[H]
+\centering
+\caption{Análise de sensibilidade do PC-Stable.}
+\label{tab:pc_sensibilidade}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Experimento & $\alpha$ & Máx. condicionantes & Arestas & Ciclos \\
+\midrule
+PC-01 & 0,010 & 4 & 37 & 2 \\
+PC-02 & 0,050 & 4 & 39 & 5 \\
+PC-03 & 0,001 & 4 & 33 & 1 \\
+PC-04 & 0,010 & 3 & 43 & 5 \\
+PC-05 & 0,010 & 5 & 34 & 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Estruturas Aprendidas}
-\pendente{Inserir as figuras dos DAGs aprendidos pelos dois algoritmos e sumarizar número de nós, número de arestas e escores obtidos.}
+As Figuras~\ref{fig:dag_hc} e~\ref{fig:dag_chow_liu} apresentam os DAGs aprendidos. Ambos preservam as 17 variáveis e são acíclicos. O Hill-Climbing obteve 30 arestas, enquanto o Chow-Liu obteve 16, conforme esperado para uma árvore com 17 nós.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/dag_hill_climbing.png}
+\caption{Estrutura aprendida pelo Hill-Climbing com BIC.}
+\label{fig:dag_hc}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/dag_chow_liu.png}
+\caption{Estrutura aprendida pelo Chow-Liu, com raiz em \texttt{Faixa\_Etaria}.}
+\label{fig:dag_chow_liu}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Métricas estruturais dos três DAGs na execução de referência.}
+\label{tab:metricas_tarefa3}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Métrica & Elicitado & Hill-Climbing & Chow-Liu \\
+\midrule
+Nós & 17 & 17 & 17 \\
+Arestas & 28 & 30 & 16 \\
+Densidade (\%) & 10,29 & 11,03 & 5,88 \\
+Máximo de pais & 4 & 2 & 1 \\
+Parâmetros livres & 416 & 253 & 93 \\
+V-estruturas & 17 & 7 & 0 \\
+Violações da ordem proposta & 0 & 16 & 7 \\
+BIC & $-56779,48$ & $-54894,71$ & $-55925,01$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Conforme a Tabela~\ref{tab:metricas_tarefa3}, o Hill-Climbing apresentou o maior BIC, seguido pelo Chow-Liu e pelo DAG elicitado. Apesar de possuir duas arestas adicionais em relação ao grafo manual, o Hill-Climbing reduziu o número de parâmetros livres em 39,2\%. Isso decorre da distribuição dos pais e de suas cardinalidades, pois o número de parâmetros de uma rede discreta é dado por $\sum_i(r_i-1)\prod_{j\in Pa(i)}r_j$, em que $r_i$ é a cardinalidade da variável $i$. O Chow-Liu reduziu esse número em 77,6\%, mas sua restrição a um pai por nó limita as dependências representáveis. O BIC foi calculado sobre os dados utilizados no aprendizado e não constitui uma avaliação preditiva fora da amostra.
 
 \subsection{Comparação com a Estrutura Elicitada Manualmente}
-\pendente{Discutir:
-- Onde os algoritmos concordaram com a intuição da Tarefa 2 (ex.: dependência forte entre 1º semestre, 2º semestre e \texttt{Situacao\_Final}, ou relação entre \texttt{Devedor} e \texttt{Mensalidades\_Em\_Dia});
-- Onde discordaram (ex.: inversões de direção em classes de equivalência de Markov, ausência de arestas fracas penalizadas pelo BIC, ou conexões espúrias/indiretas entre atributos demográficos e curso);
-- Possíveis razões teóricas e empíricas para as diferenças.}
+A comparação considera tanto as adjacências, independentemente da direção, quanto as orientações. O índice de Jaccard corresponde à razão entre a interseção e a união dos esqueletos. A distância estrutural de Hamming (SHD) contabiliza inserções, remoções e inversões com custo unitário.
+
+\begin{table}[H]
+\centering
+\caption{Comparação estrutural entre os DAGs.}
+\label{tab:comparacao_tarefa3}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Métrica & Elicitado $\times$ HC & Elicitado $\times$ CL & HC $\times$ CL \\
+\midrule
+Adjacências comuns & 18 & 11 & 16 \\
+Coincidentes & 9 & 5 & 11 \\
+Invertidas & 9 & 6 & 5 \\
+Adicionais & 12 & 5 & 0 \\
+Ausentes & 10 & 17 & 14 \\
+Jaccard & 0,4500 & 0,3333 & 0,5333 \\
+Distância do esqueleto & 22 & 22 & 14 \\
+SHD & 31 & 28 & 19 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O Hill-Climbing recuperou 18 das 28 adjacências elicitadas (64,3\%), enquanto o Chow-Liu recuperou 11 (39,3\%). As 16 adjacências do Chow-Liu também estão presentes no Hill-Climbing, embora cinco tenham orientação diferente. A concordância entre métodos distintos constitui evidência de associação nos dados, mas não comprova causalidade.
+
+\paragraph{Verificação das expectativas da Tarefa 2.} Em relação às expectativas da Seção~\ref{sec:hipoteses_tarefa3}:
+\begin{itemize}
+    \item \textbf{Concordância acadêmica:} parcialmente corroborada. Ambos os métodos recuperaram as adjacências entre aprovações dos dois semestres e entre aprovações do segundo semestre e situação final. Entretanto, o Chow-Liu não recuperou a ligação entre aprovações e notas do primeiro semestre, e diversas orientações foram invertidas.
+    \item \textbf{Remoção de arestas fracas:} as relações de \texttt{Taxa\_Desemprego} e \texttt{Deslocado} com \texttt{Devedor} estão ausentes no Hill-Climbing. O resultado é compatível com a expectativa, embora não permita atribuir a remoção exclusivamente à penalização do BIC.
+    \item \textbf{Inversões em arestas reversíveis:} a expectativa não foi corroborada. Apenas uma das nove inversões do Hill-Climbing corresponde às três arestas reversíveis identificadas no CPDAG elicitado, a ligação entre \texttt{Genero} e \texttt{Area\_Curso}. Como os esqueletos também diferem, as estruturas não são globalmente equivalentes de Markov.
+    \item \textbf{Relação adicional com o desfecho:} a ligação direta entre \texttt{Aprovacoes\_1Sem} e \texttt{Situacao\_Final}, levantada como possibilidade na Tarefa~2, não apareceu nos dois DAGs aprendidos. Isso não exclui dependências indiretas.
+\end{itemize}
+
+\paragraph{Cobertura de Markov.} A Tabela~\ref{tab:mb_tarefa3} compara a cobertura de Markov do alvo. Aprovações do segundo semestre e mensalidades em dia aparecem nas três estruturas, reforçando a relevância dos fatores acadêmicos e financeiros para as consultas posteriores.
+
+\begin{table}[H]
+\centering
+\caption{Variáveis na cobertura de Markov de \texttt{Situacao\_Final}.}
+\label{tab:mb_tarefa3}
+\small
+\begin{tabular}{lccc}
+\toprule
+Variável & Elicitado & HC & CL \\
+\midrule
+\texttt{Aprovacoes\_2Sem} & Sim & Sim & Sim \\
+\texttt{Mensalidades\_Em\_Dia} & Sim & Sim & Sim \\
+\texttt{Faixa\_Etaria} & Sim & Sim & Não \\
+\texttt{Nota\_2Sem} & Sim & Sim & Não \\
+\texttt{Bolsista} & Não & Sim & Sim \\
+\texttt{Aprovacoes\_1Sem} & Não & Sim & Não \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Divergências e interpretação.} O Hill-Climbing e o Chow-Liu apresentaram, respectivamente, 16 e sete arestas contrárias à ordem proposta na elicitação. Por exemplo, o Hill-Climbing orientou \texttt{Situacao\_Final} para \texttt{Faixa\_Etaria} e \texttt{Nota\_1Sem} para \texttt{Nota\_Admissao}. Essas orientações podem ser úteis para fatorar a distribuição, mas não devem ser interpretadas como efeitos causais. Entre as possíveis razões para as divergências estão a discretização, as associações indiretas, a ausência de restrições temporais e as limitações dos métodos de busca. No Chow-Liu, a orientação também depende da raiz escolhida.
+
+\paragraph{Escolha da estrutura.} Adota-se provisoriamente o Hill-Climbing como candidato à Tarefa~4 por apresentar o maior BIC entre os DAGs avaliados. O Chow-Liu permanece como referência de baixa complexidade e a rede elicitada como referência de coerência temporal. As inferências posteriores serão interpretadas como associações condicionais, e não como efeitos de intervenções. Para previsões antecipadas, as evidências devem estar disponíveis no momento da previsão. Como execuções anteriores do Hill-Climbing apresentaram pequenas diferenças de estrutura e BIC, os arquivos CSV e as figuras da última execução constituem a referência desta análise.
 
 % ==============================================================================
 % SEÇÃO 5: TAREFA 4 - ESTIMAÇÃO DE PARÂMETROS E INFERÊNCIA

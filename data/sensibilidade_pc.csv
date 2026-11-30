@@ -1,0 +1,6 @@
+experimento,alpha,max_cond_vars,n_nos,arestas_orientadas,arestas_nao_orientadas,total_arestas,componente_direcionado_aciclico,n_ciclos,violacoes_temporais,tempo_segundos
+PC-01,0.01,4,17,36,1,37,False,2,18,3.2461030480335467
+PC-02,0.05,4,17,38,1,39,False,5,22,5.563918541010935
+PC-03,0.001,4,17,25,8,33,False,1,13,1.9063024850329384
+PC-04,0.01,3,17,42,1,43,False,5,15,2.469996562052984
+PC-05,0.01,5,17,28,6,34,False,6,14,3.5162742150132544

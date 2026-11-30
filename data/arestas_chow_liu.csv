@@ -1,0 +1,17 @@
+origem,destino
+Aprovacoes_2Sem,Aprovacoes_1Sem
+Aprovacoes_2Sem,Nota_2Sem
+Aprovacoes_2Sem,Situacao_Final
+Area_Curso,Aprovacoes_2Sem
+Area_Curso,Genero
+Escolaridade_Mae,Taxa_Desemprego
+Faixa_Etaria,Escolaridade_Mae
+Faixa_Etaria,Modo_Ingresso
+Faixa_Etaria,Turno
+Mensalidades_Em_Dia,Devedor
+Modo_Ingresso,Deslocado
+Modo_Ingresso,Nota_Admissao
+Nota_2Sem,Nota_1Sem
+Situacao_Final,Bolsista
+Situacao_Final,Mensalidades_Em_Dia
+Turno,Area_Curso

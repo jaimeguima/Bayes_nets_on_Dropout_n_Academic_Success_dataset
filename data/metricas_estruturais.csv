@@ -1,0 +1,4 @@
+estrutura,n_nos,n_arestas,n_direcionadas,n_nao_orientadas,densidade,v_estruturas,violacoes_temporais,grau_entrada_max,parametros_livres,bic,markov_blanket
+Elicitado,17,28,28,0,0.10294117647058823,17,0,4,416,-56779.48470491945,"Aprovacoes_2Sem, Faixa_Etaria, Mensalidades_Em_Dia, Nota_2Sem"
+Hill-Climbing,17,30,30,0,0.11029411764705882,7,16,2,253,-54894.7070044723,"Aprovacoes_1Sem, Aprovacoes_2Sem, Bolsista, Faixa_Etaria, Mensalidades_Em_Dia, Nota_2Sem"
+Chow-Liu,17,16,16,0,0.058823529411764705,0,7,1,93,-55925.01182102406,"Aprovacoes_2Sem, Bolsista, Mensalidades_Em_Dia"

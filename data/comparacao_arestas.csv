@@ -1,0 +1,104 @@
+comparacao,no_a,no_b,referencia,aprendida,status
+Elicitado x HC,Aprovacoes_1Sem,Aprovacoes_2Sem,Aprovacoes_1Sem -> Aprovacoes_2Sem,Aprovacoes_1Sem -> Aprovacoes_2Sem,coincidente
+Elicitado x HC,Aprovacoes_1Sem,Area_Curso,Area_Curso -> Aprovacoes_1Sem,ausente,ausente
+Elicitado x HC,Aprovacoes_1Sem,Faixa_Etaria,Faixa_Etaria -> Aprovacoes_1Sem,Aprovacoes_1Sem -> Faixa_Etaria,invertida
+Elicitado x HC,Aprovacoes_1Sem,Modo_Ingresso,ausente,Aprovacoes_1Sem -> Modo_Ingresso,adicional
+Elicitado x HC,Aprovacoes_1Sem,Nota_1Sem,Aprovacoes_1Sem -> Nota_1Sem,Nota_1Sem -> Aprovacoes_1Sem,invertida
+Elicitado x HC,Aprovacoes_1Sem,Nota_2Sem,ausente,Nota_2Sem -> Aprovacoes_1Sem,adicional
+Elicitado x HC,Aprovacoes_1Sem,Nota_Admissao,Nota_Admissao -> Aprovacoes_1Sem,ausente,ausente
+Elicitado x HC,Aprovacoes_1Sem,Turno,Turno -> Aprovacoes_1Sem,ausente,ausente
+Elicitado x HC,Aprovacoes_2Sem,Area_Curso,ausente,Aprovacoes_2Sem -> Area_Curso,adicional
+Elicitado x HC,Aprovacoes_2Sem,Genero,ausente,Aprovacoes_2Sem -> Genero,adicional
+Elicitado x HC,Aprovacoes_2Sem,Nota_2Sem,Aprovacoes_2Sem -> Nota_2Sem,Nota_2Sem -> Aprovacoes_2Sem,invertida
+Elicitado x HC,Aprovacoes_2Sem,Situacao_Final,Aprovacoes_2Sem -> Situacao_Final,Aprovacoes_2Sem -> Situacao_Final,coincidente
+Elicitado x HC,Area_Curso,Devedor,ausente,Area_Curso -> Devedor,adicional
+Elicitado x HC,Area_Curso,Genero,Genero -> Area_Curso,Area_Curso -> Genero,invertida
+Elicitado x HC,Area_Curso,Modo_Ingresso,ausente,Modo_Ingresso -> Area_Curso,adicional
+Elicitado x HC,Area_Curso,Turno,Area_Curso -> Turno,Area_Curso -> Turno,coincidente
+Elicitado x HC,Bolsista,Devedor,Bolsista -> Devedor,ausente,ausente
+Elicitado x HC,Bolsista,Escolaridade_Mae,Escolaridade_Mae -> Bolsista,Bolsista -> Escolaridade_Mae,invertida
+Elicitado x HC,Bolsista,Faixa_Etaria,Faixa_Etaria -> Bolsista,Faixa_Etaria -> Bolsista,coincidente
+Elicitado x HC,Bolsista,Mensalidades_Em_Dia,Bolsista -> Mensalidades_Em_Dia,ausente,ausente
+Elicitado x HC,Bolsista,Situacao_Final,ausente,Situacao_Final -> Bolsista,adicional
+Elicitado x HC,Bolsista,Taxa_Desemprego,Taxa_Desemprego -> Bolsista,ausente,ausente
+Elicitado x HC,Deslocado,Devedor,Deslocado -> Devedor,ausente,ausente
+Elicitado x HC,Deslocado,Faixa_Etaria,Faixa_Etaria -> Deslocado,ausente,ausente
+Elicitado x HC,Deslocado,Modo_Ingresso,ausente,Modo_Ingresso -> Deslocado,adicional
+Elicitado x HC,Deslocado,Taxa_Desemprego,ausente,Deslocado -> Taxa_Desemprego,adicional
+Elicitado x HC,Deslocado,Turno,ausente,Turno -> Deslocado,adicional
+Elicitado x HC,Devedor,Mensalidades_Em_Dia,Devedor -> Mensalidades_Em_Dia,Mensalidades_Em_Dia -> Devedor,invertida
+Elicitado x HC,Devedor,Taxa_Desemprego,Taxa_Desemprego -> Devedor,ausente,ausente
+Elicitado x HC,Escolaridade_Mae,Faixa_Etaria,ausente,Faixa_Etaria -> Escolaridade_Mae,adicional
+Elicitado x HC,Escolaridade_Mae,Nota_Admissao,Escolaridade_Mae -> Nota_Admissao,ausente,ausente
+Elicitado x HC,Escolaridade_Mae,Taxa_Desemprego,ausente,Escolaridade_Mae -> Taxa_Desemprego,adicional
+Elicitado x HC,Faixa_Etaria,Modo_Ingresso,Faixa_Etaria -> Modo_Ingresso,Faixa_Etaria -> Modo_Ingresso,coincidente
+Elicitado x HC,Faixa_Etaria,Situacao_Final,Faixa_Etaria -> Situacao_Final,Situacao_Final -> Faixa_Etaria,invertida
+Elicitado x HC,Faixa_Etaria,Turno,Faixa_Etaria -> Turno,Faixa_Etaria -> Turno,coincidente
+Elicitado x HC,Mensalidades_Em_Dia,Situacao_Final,Mensalidades_Em_Dia -> Situacao_Final,Situacao_Final -> Mensalidades_Em_Dia,invertida
+Elicitado x HC,Modo_Ingresso,Nota_Admissao,Modo_Ingresso -> Nota_Admissao,Modo_Ingresso -> Nota_Admissao,coincidente
+Elicitado x HC,Nota_1Sem,Nota_2Sem,Nota_1Sem -> Nota_2Sem,Nota_1Sem -> Nota_2Sem,coincidente
+Elicitado x HC,Nota_1Sem,Nota_Admissao,Nota_Admissao -> Nota_1Sem,Nota_1Sem -> Nota_Admissao,invertida
+Elicitado x HC,Nota_2Sem,Situacao_Final,Nota_2Sem -> Situacao_Final,Nota_2Sem -> Situacao_Final,coincidente
+Elicitado x Chow-Liu,Aprovacoes_1Sem,Aprovacoes_2Sem,Aprovacoes_1Sem -> Aprovacoes_2Sem,Aprovacoes_2Sem -> Aprovacoes_1Sem,invertida
+Elicitado x Chow-Liu,Aprovacoes_1Sem,Area_Curso,Area_Curso -> Aprovacoes_1Sem,ausente,ausente
+Elicitado x Chow-Liu,Aprovacoes_1Sem,Faixa_Etaria,Faixa_Etaria -> Aprovacoes_1Sem,ausente,ausente
+Elicitado x Chow-Liu,Aprovacoes_1Sem,Nota_1Sem,Aprovacoes_1Sem -> Nota_1Sem,ausente,ausente
+Elicitado x Chow-Liu,Aprovacoes_1Sem,Nota_Admissao,Nota_Admissao -> Aprovacoes_1Sem,ausente,ausente
+Elicitado x Chow-Liu,Aprovacoes_1Sem,Turno,Turno -> Aprovacoes_1Sem,ausente,ausente
+Elicitado x Chow-Liu,Aprovacoes_2Sem,Area_Curso,ausente,Area_Curso -> Aprovacoes_2Sem,adicional
+Elicitado x Chow-Liu,Aprovacoes_2Sem,Nota_2Sem,Aprovacoes_2Sem -> Nota_2Sem,Aprovacoes_2Sem -> Nota_2Sem,coincidente
+Elicitado x Chow-Liu,Aprovacoes_2Sem,Situacao_Final,Aprovacoes_2Sem -> Situacao_Final,Aprovacoes_2Sem -> Situacao_Final,coincidente
+Elicitado x Chow-Liu,Area_Curso,Genero,Genero -> Area_Curso,Area_Curso -> Genero,invertida
+Elicitado x Chow-Liu,Area_Curso,Turno,Area_Curso -> Turno,Turno -> Area_Curso,invertida
+Elicitado x Chow-Liu,Bolsista,Devedor,Bolsista -> Devedor,ausente,ausente
+Elicitado x Chow-Liu,Bolsista,Escolaridade_Mae,Escolaridade_Mae -> Bolsista,ausente,ausente
+Elicitado x Chow-Liu,Bolsista,Faixa_Etaria,Faixa_Etaria -> Bolsista,ausente,ausente
+Elicitado x Chow-Liu,Bolsista,Mensalidades_Em_Dia,Bolsista -> Mensalidades_Em_Dia,ausente,ausente
+Elicitado x Chow-Liu,Bolsista,Situacao_Final,ausente,Situacao_Final -> Bolsista,adicional
+Elicitado x Chow-Liu,Bolsista,Taxa_Desemprego,Taxa_Desemprego -> Bolsista,ausente,ausente
+Elicitado x Chow-Liu,Deslocado,Devedor,Deslocado -> Devedor,ausente,ausente
+Elicitado x Chow-Liu,Deslocado,Faixa_Etaria,Faixa_Etaria -> Deslocado,ausente,ausente
+Elicitado x Chow-Liu,Deslocado,Modo_Ingresso,ausente,Modo_Ingresso -> Deslocado,adicional
+Elicitado x Chow-Liu,Devedor,Mensalidades_Em_Dia,Devedor -> Mensalidades_Em_Dia,Mensalidades_Em_Dia -> Devedor,invertida
+Elicitado x Chow-Liu,Devedor,Taxa_Desemprego,Taxa_Desemprego -> Devedor,ausente,ausente
+Elicitado x Chow-Liu,Escolaridade_Mae,Faixa_Etaria,ausente,Faixa_Etaria -> Escolaridade_Mae,adicional
+Elicitado x Chow-Liu,Escolaridade_Mae,Nota_Admissao,Escolaridade_Mae -> Nota_Admissao,ausente,ausente
+Elicitado x Chow-Liu,Escolaridade_Mae,Taxa_Desemprego,ausente,Escolaridade_Mae -> Taxa_Desemprego,adicional
+Elicitado x Chow-Liu,Faixa_Etaria,Modo_Ingresso,Faixa_Etaria -> Modo_Ingresso,Faixa_Etaria -> Modo_Ingresso,coincidente
+Elicitado x Chow-Liu,Faixa_Etaria,Situacao_Final,Faixa_Etaria -> Situacao_Final,ausente,ausente
+Elicitado x Chow-Liu,Faixa_Etaria,Turno,Faixa_Etaria -> Turno,Faixa_Etaria -> Turno,coincidente
+Elicitado x Chow-Liu,Mensalidades_Em_Dia,Situacao_Final,Mensalidades_Em_Dia -> Situacao_Final,Situacao_Final -> Mensalidades_Em_Dia,invertida
+Elicitado x Chow-Liu,Modo_Ingresso,Nota_Admissao,Modo_Ingresso -> Nota_Admissao,Modo_Ingresso -> Nota_Admissao,coincidente
+Elicitado x Chow-Liu,Nota_1Sem,Nota_2Sem,Nota_1Sem -> Nota_2Sem,Nota_2Sem -> Nota_1Sem,invertida
+Elicitado x Chow-Liu,Nota_1Sem,Nota_Admissao,Nota_Admissao -> Nota_1Sem,ausente,ausente
+Elicitado x Chow-Liu,Nota_2Sem,Situacao_Final,Nota_2Sem -> Situacao_Final,ausente,ausente
+HC x Chow-Liu,Aprovacoes_1Sem,Aprovacoes_2Sem,Aprovacoes_1Sem -> Aprovacoes_2Sem,Aprovacoes_2Sem -> Aprovacoes_1Sem,invertida
+HC x Chow-Liu,Aprovacoes_1Sem,Faixa_Etaria,Aprovacoes_1Sem -> Faixa_Etaria,ausente,ausente
+HC x Chow-Liu,Aprovacoes_1Sem,Modo_Ingresso,Aprovacoes_1Sem -> Modo_Ingresso,ausente,ausente
+HC x Chow-Liu,Aprovacoes_1Sem,Nota_1Sem,Nota_1Sem -> Aprovacoes_1Sem,ausente,ausente
+HC x Chow-Liu,Aprovacoes_1Sem,Nota_2Sem,Nota_2Sem -> Aprovacoes_1Sem,ausente,ausente
+HC x Chow-Liu,Aprovacoes_2Sem,Area_Curso,Aprovacoes_2Sem -> Area_Curso,Area_Curso -> Aprovacoes_2Sem,invertida
+HC x Chow-Liu,Aprovacoes_2Sem,Genero,Aprovacoes_2Sem -> Genero,ausente,ausente
+HC x Chow-Liu,Aprovacoes_2Sem,Nota_2Sem,Nota_2Sem -> Aprovacoes_2Sem,Aprovacoes_2Sem -> Nota_2Sem,invertida
+HC x Chow-Liu,Aprovacoes_2Sem,Situacao_Final,Aprovacoes_2Sem -> Situacao_Final,Aprovacoes_2Sem -> Situacao_Final,coincidente
+HC x Chow-Liu,Area_Curso,Devedor,Area_Curso -> Devedor,ausente,ausente
+HC x Chow-Liu,Area_Curso,Genero,Area_Curso -> Genero,Area_Curso -> Genero,coincidente
+HC x Chow-Liu,Area_Curso,Modo_Ingresso,Modo_Ingresso -> Area_Curso,ausente,ausente
+HC x Chow-Liu,Area_Curso,Turno,Area_Curso -> Turno,Turno -> Area_Curso,invertida
+HC x Chow-Liu,Bolsista,Escolaridade_Mae,Bolsista -> Escolaridade_Mae,ausente,ausente
+HC x Chow-Liu,Bolsista,Faixa_Etaria,Faixa_Etaria -> Bolsista,ausente,ausente
+HC x Chow-Liu,Bolsista,Situacao_Final,Situacao_Final -> Bolsista,Situacao_Final -> Bolsista,coincidente
+HC x Chow-Liu,Deslocado,Modo_Ingresso,Modo_Ingresso -> Deslocado,Modo_Ingresso -> Deslocado,coincidente
+HC x Chow-Liu,Deslocado,Taxa_Desemprego,Deslocado -> Taxa_Desemprego,ausente,ausente
+HC x Chow-Liu,Deslocado,Turno,Turno -> Deslocado,ausente,ausente
+HC x Chow-Liu,Devedor,Mensalidades_Em_Dia,Mensalidades_Em_Dia -> Devedor,Mensalidades_Em_Dia -> Devedor,coincidente
+HC x Chow-Liu,Escolaridade_Mae,Faixa_Etaria,Faixa_Etaria -> Escolaridade_Mae,Faixa_Etaria -> Escolaridade_Mae,coincidente
+HC x Chow-Liu,Escolaridade_Mae,Taxa_Desemprego,Escolaridade_Mae -> Taxa_Desemprego,Escolaridade_Mae -> Taxa_Desemprego,coincidente
+HC x Chow-Liu,Faixa_Etaria,Modo_Ingresso,Faixa_Etaria -> Modo_Ingresso,Faixa_Etaria -> Modo_Ingresso,coincidente
+HC x Chow-Liu,Faixa_Etaria,Situacao_Final,Situacao_Final -> Faixa_Etaria,ausente,ausente
+HC x Chow-Liu,Faixa_Etaria,Turno,Faixa_Etaria -> Turno,Faixa_Etaria -> Turno,coincidente
+HC x Chow-Liu,Mensalidades_Em_Dia,Situacao_Final,Situacao_Final -> Mensalidades_Em_Dia,Situacao_Final -> Mensalidades_Em_Dia,coincidente
+HC x Chow-Liu,Modo_Ingresso,Nota_Admissao,Modo_Ingresso -> Nota_Admissao,Modo_Ingresso -> Nota_Admissao,coincidente
+HC x Chow-Liu,Nota_1Sem,Nota_2Sem,Nota_1Sem -> Nota_2Sem,Nota_2Sem -> Nota_1Sem,invertida
+HC x Chow-Liu,Nota_1Sem,Nota_Admissao,Nota_1Sem -> Nota_Admissao,ausente,ausente
+HC x Chow-Liu,Nota_2Sem,Situacao_Final,Nota_2Sem -> Situacao_Final,ausente,ausente
