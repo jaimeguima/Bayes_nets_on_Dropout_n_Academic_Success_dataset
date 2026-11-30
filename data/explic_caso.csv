@@ -1,0 +1,2 @@
+indice,Faixa_Etaria,Genero,Deslocado,Escolaridade_Mae,Area_Curso,Turno,Modo_Ingresso,Nota_Admissao,Bolsista,Devedor,Mensalidades_Em_Dia,Aprovacoes_1Sem,Nota_1Sem,Aprovacoes_2Sem,Nota_2Sem,Taxa_Desemprego,Situacao_Final,P(Graduado),P(Evadido),P(Matriculado)
+1476,Adulto,Masculino,Sim,Basico,Gestao_Negocios,Noturno,Maiores_23,Alto,Nao,Sim,Sim,Baixo,Medio,Baixo,Medio,Medio,Evadido,0.10761709124609597,0.534834526184935,0.357548382568969

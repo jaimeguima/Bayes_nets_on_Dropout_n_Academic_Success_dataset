@@ -1,0 +1,7 @@
+variavel,papel,pais_da_variavel
+Aprovacoes_1Sem,co-pai,"Nota_1Sem, Nota_2Sem"
+Aprovacoes_2Sem,pai,"Aprovacoes_1Sem, Nota_2Sem"
+Bolsista,filho,"Faixa_Etaria, Situacao_Final"
+Faixa_Etaria,filho e co-pai,"Aprovacoes_1Sem, Situacao_Final"
+Mensalidades_Em_Dia,filho,Situacao_Final
+Nota_2Sem,pai,Nota_1Sem

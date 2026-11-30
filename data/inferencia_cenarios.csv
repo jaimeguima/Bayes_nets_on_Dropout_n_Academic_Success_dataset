@@ -1,0 +1,6 @@
+cenario,evidencia,P(Graduado),P(Evadido),P(Matriculado),n_registros
+Sem evidências (priori),(nenhuma),0.49894752668771614,0.3212298902420688,0.17982258307021498,4424.0
+Pergunta 1,"Mensalidades_Em_Dia=Nao, Aprovacoes_1Sem=Baixo, Nota_1Sem=Baixo",0.009952270717761903,0.9396457033940037,0.05040202588823442,284.0
+"Pergunta 2 (bolsista, diurno, mãe básico)","Bolsista=Sim, Turno=Diurno, Escolaridade_Mae=Basico",0.759776257666262,0.12269438851409155,0.1175293538196464,678.0
+Pergunta 3 (perfil),"Faixa_Etaria=Adulto, Modo_Ingresso=Maiores_23, Turno=Noturno",0.2720544157272171,0.5694710878221011,0.15847449645068182,270.0
+Pergunta 3 (+ fatores de proteção),"Faixa_Etaria=Adulto, Modo_Ingresso=Maiores_23, Turno=Noturno, Aprovacoes_1Sem=Alto, Nota_1Sem=Alto, Mensalidades_Em_Dia=Sim",0.7619561321076349,0.10432564735326615,0.13371822053909904,8.0

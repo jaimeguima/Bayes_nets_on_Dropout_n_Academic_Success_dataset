@@ -58,9 +58,10 @@
     \rule{\linewidth}{0.5mm} \\[1.5cm]
 
     \textbf{Integrantes do Grupo:} \\
-    Nome Completo do Aluno 1 (Matrícula: XXXXXXXXXX) \\
-    Nome Completo do Aluno 2 (Matrícula: XXXXXXXXXX) \\
-    Nome Completo do Aluno 3 (Matrícula: XXXXXXXXXX) \\[1.5cm]
+    Gilberto Pereira \\
+    Jaime Guimaraes \\
+    Luigi Jacob \\
+    Yaggo Teixeira \\[1.5cm]
 
     \textbf{Professores:} \\
     Prof. Cristiano Castro \\
@@ -547,48 +548,270 @@ Variável & Elicitado & HC & CL \\
 % ==============================================================================
 \section{Tarefa 4: Estimação de Parâmetros e Inferência}
 
+A estimação de parâmetros e as consultas desta seção utilizam a estrutura aprendida pelo Hill-Climbing na execução de referência (Tabela~\ref{tab:metricas_tarefa3}), com 30 arestas, 253 parâmetros livres e BIC de $-54894,71$. O código confere esse valor antes de estimar as CPTs, garantindo que a rede utilizada é a mesma analisada na Tarefa~3. Todo o processamento foi feito com a biblioteca \texttt{pgmpy} \citep{ankan2015pgmpy}.
+
 \subsection{Estimação das Tabelas de Probabilidade Condicional (CPTs)}
-\pendente{Explicar o método escolhido (Estimação por Máxima Verossimilhança -- MLE ou Estimação Bayesiana com \textit{prior} de Dirichlet / BDeu) e justificar sua escolha (por exemplo, o uso de \textit{priors} BDeu evita probabilidades exatamente nulas em configurações raras de pais). Apresentar ao menos uma CPT ilustrativa obtida.}
+
+Seja $N_{ijk}$ o número de registros em que a variável $X_i$ assume o estado $k$ e seus pais assumem a configuração $j$, e seja $N_{ij}=\sum_k N_{ijk}$. Foram considerados dois estimadores \citep{campos2025rbs, koller2009pgm}:
+
+\paragraph{Máxima verossimilhança (MLE).} Cada parâmetro é a frequência relativa observada:
+\begin{equation}
+    \hat{\theta}_{ijk}^{\text{MLE}} = \frac{N_{ijk}}{N_{ij}}.
+\end{equation}
+O estimador é simples, mas atribui probabilidade zero a qualquer combinação de estado e configuração de pais ausente dos dados de treino.
+
+\paragraph{Estimação bayesiana com \textit{prior} BDeu.} Supõe-se uma distribuição de Dirichlet uniforme sobre cada CPT, o que equivale a somar pseudocontagens às contagens observadas:
+\begin{equation}
+    \hat{\theta}_{ijk}^{\text{BDeu}} = \frac{N_{ijk} + \alpha/(r_i q_i)}{N_{ij} + \alpha/q_i},
+\end{equation}
+em que $r_i$ é o número de estados de $X_i$, $q_i$ é o número de configurações de seus pais e $\alpha$ é o tamanho amostral equivalente (ESS), que controla o peso do \textit{prior}. Quanto menor $N_{ij}$, maior o efeito de suavização.
+
+Para escolher entre os estimadores, comparou-se a log-verossimilhança média por registro em validação cruzada de cinco \textit{folds}, ou seja, em dados não utilizados no ajuste (Tabela~\ref{tab:estimadores}).
+
+\begin{table}[H]
+\centering
+\caption{Log-verossimilhança média por registro em validação cruzada de cinco \textit{folds}.}
+\label{tab:estimadores}
+\small
+\begin{tabular}{lrr}
+\toprule
+Estimador & Log-verossimilhança média & Registros de teste com $P=0$ \\
+\midrule
+MLE & $-\infty$ & 4 \\
+BDeu (ESS $=1$) & $-12,2346$ & 0 \\
+BDeu (ESS $=5$) & $-12,2334$ & 0 \\
+BDeu (ESS $=10$) & $\mathbf{-12,2332}$ & 0 \\
+BDeu (ESS $=20$) & $-12,2338$ & 0 \\
+BDeu (ESS $=50$) & $-12,2383$ & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O MLE atribuiu probabilidade nula a quatro registros de teste, cujas combinações não apareceram no respectivo \textit{fold} de treino, o que torna a log-verossimilhança igual a $-\infty$. Os estimadores bayesianos tiveram desempenho praticamente igual entre si, com ligeira vantagem para ESS $=10$, que foi adotado. Como o Hill-Climbing limitou a rede a no máximo dois pais por nó, todas as configurações de pais aparecem nos dados completos. A mais rara corresponde a \texttt{Deslocado} com \texttt{Modo\_Ingresso = Especial\_Diploma\_Outro} e \texttt{Turno = Noturno}, com 17 registros, e a do alvo tem 34 registros. Por esse motivo, as CPTs obtidas pelos dois métodos são muito próximas: na CPT de \texttt{Situacao\_Final}, a maior diferença absoluta é de 0,0025. A escolha do BDeu se justifica principalmente pela robustez a combinações não observadas, relevante quando a rede é aplicada a novos estudantes.
+
+A Tabela~\ref{tab:cpt_alvo} apresenta a CPT estimada para o nó-alvo, cujos pais na rede aprendida são \texttt{Aprovacoes\_2Sem} e \texttt{Nota\_2Sem}.
+
+\begin{table}[H]
+\centering
+\caption{CPT de \texttt{Situacao\_Final} estimada com BDeu (ESS $=10$).}
+\label{tab:cpt_alvo}
+\small
+\begin{tabular}{llrrr}
+\toprule
+\texttt{Aprovacoes\_2Sem} & \texttt{Nota\_2Sem} & Evadido & Graduado & Matriculado \\
+\midrule
+\multirow{3}{*}{Alto}  & Alto  & 0,048 & 0,902 & 0,050 \\
+                       & Médio & 0,110 & 0,741 & 0,149 \\
+                       & Baixo & 0,324 & 0,409 & 0,267 \\
+\midrule
+\multirow{3}{*}{Médio} & Alto  & 0,085 & 0,817 & 0,099 \\
+                       & Médio & 0,106 & 0,717 & 0,177 \\
+                       & Baixo & 0,227 & 0,521 & 0,252 \\
+\midrule
+\multirow{3}{*}{Baixo} & Alto  & 0,409 & 0,236 & 0,355 \\
+                       & Médio & 0,388 & 0,210 & 0,402 \\
+                       & Baixo & 0,727 & 0,098 & 0,175 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A tabela mostra que o número de aprovações domina o desfecho. Com aprovações altas e nota alta, a probabilidade de graduação chega a 90,2\%; com ambas baixas, a evasão atinge 72,7\%. A classe \texttt{Matriculado} concentra-se nos estudantes com poucas aprovações, mas nota média ou alta, um perfil compatível com atraso na integralização do curso.
+
+Como verificação adicional, a rede foi usada para prever \texttt{Situacao\_Final} de cada registro de teste a partir das demais 16 variáveis, adotando a classe de maior probabilidade posterior. Em validação cruzada de cinco \textit{folds}, a acurácia média foi de 73,4\% (entre 71,3\% e 76,4\%), contra 49,9\% obtidos ao prever sempre a classe majoritária.
 
 \subsection{Inferência Probabilística para as Perguntas de Interesse}
-\pendente{Apresentar os resultados de inferência exata (ex.: \texttt{VariableElimination} em \texttt{pgmpy}) respondendo às três perguntas formuladas na Seção~\ref{sec:perguntas}, acompanhados de tabela comparativa com as distribuições a priori e a posteriori sob diferentes conjuntos de evidências.}
+
+As consultas foram respondidas por inferência exata com o algoritmo de eliminação de variáveis (\textit{Variable Elimination}), que calcula $P(\texttt{Situacao\_Final}\mid \mathbf{e})$ somando as variáveis não observadas sobre o produto das CPTs \citep{campos2025rbs}. Para cada cenário, a probabilidade calculada pela rede foi comparada com a frequência observada no subgrupo correspondente da base. A Tabela~\ref{tab:inferencia_resultados} e a Figura~\ref{fig:inferencia_cenarios} resumem os resultados.
 
 \begin{table}[H]
     \centering
-    \caption{Modelo de tabela para os resultados de inferência (preencher na Tarefa 4).}
+    \caption{Distribuição posterior de \texttt{Situacao\_Final} para os cenários das perguntas de interesse. A última coluna indica o número de registros da base com as mesmas evidências.}
     \label{tab:inferencia_resultados}
     \small
-    \begin{tabular}{lccc}
+    \begin{tabular}{p{6.4cm}cccr}
         \toprule
-        \textbf{Cenário / Evidência} & \textbf{$P(\text{Graduado})$} & \textbf{$P(\text{Evadido})$} & \textbf{$P(\text{Matriculado})$} \\
+        \textbf{Cenário / Evidência} & \textbf{Graduado} & \textbf{Evadido} & \textbf{Matriculado} & \textbf{$n$} \\
         \midrule
-        Sem evidências (Priori) & 0,499 & 0,321 & 0,179 \\
-        Pergunta 1 (Cenário A)  & -- & -- & -- \\
-        Pergunta 2 (Cenário B)  & -- & -- & -- \\
-        Pergunta 3 (Cenário C)  & -- & -- & -- \\
+        Sem evidências (priori) & 0,499 & 0,321 & 0,180 & 4424 \\
+        Pergunta 1: atraso e 1º semestre baixo & 0,010 & 0,940 & 0,050 & 284 \\
+        Pergunta 2: bolsista, diurno, mãe com ensino básico & 0,760 & 0,123 & 0,118 & 678 \\
+        Pergunta 3: adulto, Maiores\_23, noturno & 0,272 & 0,569 & 0,158 & 270 \\
+        Pergunta 3: perfil com bom 1º semestre e adimplente & 0,762 & 0,104 & 0,134 & 8 \\
         \bottomrule
     \end{tabular}
 \end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/inferencia_cenarios.png}
+\caption{Distribuição posterior de \texttt{Situacao\_Final} em cada cenário da Tabela~\ref{tab:inferencia_resultados}.}
+\label{fig:inferencia_cenarios}
+\end{figure}
+
+\paragraph{Pergunta 1: risco financeiro e desempenho inicial.} Isoladamente, mensalidades atrasadas elevam a probabilidade de evasão de 32,1\% para 86,1\%, e desempenho baixo no primeiro semestre (aprovações e nota baixas) a eleva para 64,0\%. Com as três evidências combinadas, a probabilidade posterior chega a 94,0\%, próxima da frequência observada no subgrupo, de 96,1\% ($n=284$). A situação financeira é, portanto, a evidência individual mais forte. Na rede aprendida, \texttt{Mensalidades\_Em\_Dia} é filho do alvo, de modo que essa consulta é diagnóstica: o atraso funciona como um sintoma associado à evasão, e não necessariamente como sua causa. Essa distinção é retomada na Tarefa~5.
+
+\paragraph{Pergunta 2: efeito da assistência estudantil.} A Figura~\ref{fig:inferencia_p2} compara a probabilidade de graduação de bolsistas e não bolsistas em cada combinação de turno e escolaridade materna. Em todas as oito combinações, os bolsistas apresentam probabilidade de graduação entre 31 e 40 pontos percentuais maior. No turno diurno, por exemplo, a probabilidade passa de 41,7\% para 76,0\% entre estudantes cuja mãe tem ensino básico. O controle por escolaridade materna altera pouco esses valores, e o turno noturno reduz a probabilidade de graduação nos dois grupos. A estrutura da rede explica esse comportamento: \texttt{Turno} e \texttt{Escolaridade\_Mae} não têm ligação direta com o alvo, e sua influência passa por \texttt{Faixa\_Etaria}. Além disso, a aresta aprendida tem o sentido \texttt{Situacao\_Final} $\rightarrow$ \texttt{Bolsista}, e a diferença observada deve ser interpretada como associação, e não como efeito causal da bolsa. Nos estratos com poucos bolsistas, como o noturno com mãe de ensino superior ($n=1$), a frequência empírica não é informativa, enquanto a rede ainda produz uma estimativa (65,9\%) ao combinar as CPTs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/inferencia_pergunta2.png}
+\caption{$P(\text{Graduado})$ para bolsistas e não bolsistas, por turno e escolaridade materna.}
+\label{fig:inferencia_p2}
+\end{figure}
+
+\paragraph{Pergunta 3: perfil de ingresso não tradicional.} Para estudantes adultos que ingressaram pelo regime Maiores\_23 no turno noturno, a rede estima 56,9\% de evasão, acima da média geral. A adimplência reduz esse valor para 48,0\%, uma queda de 8,9 pontos percentuais. O bom aproveitamento no primeiro semestre tem efeito muito maior: com aprovações altas a evasão cai para 21,6\%, e com aprovações e nota altas, para 14,4\%. Combinando bom aproveitamento e adimplência, a probabilidade chega a 10,4\%, uma redução de 46,5 pontos percentuais (81,7\% em termos relativos). No cenário oposto, com primeiro semestre fraco e mensalidades atrasadas, a evasão chega a 97,0\%. Dois cuidados são necessários. Primeiro, o cenário mais favorável corresponde a apenas oito estudantes, e o valor estimado depende da capacidade da rede de combinar evidências que raramente aparecem juntas. Segundo, para o perfil sem evidências adicionais, a rede superestima a evasão em relação à frequência observada (46,3\%, $n=270$). A análise de caminhos da Tarefa~5 indica a origem dessa diferença.
+
+\paragraph{Inferência diagnóstica.} A rede também permite raciocinar no sentido inverso, do desfecho para as características. Entre os estudantes evadidos, a probabilidade de aprovações baixas no primeiro semestre é de 70,3\%, contra 15,0\% entre os graduados. As mensalidades atrasadas aparecem em 32,2\% dos evadidos e em apenas 1,4\% dos graduados, e a proporção de bolsistas é de 9,7\% entre evadidos e 37,8\% entre graduados. Esse tipo de consulta descreve o perfil típico de cada desfecho e pode orientar ações de acompanhamento.
 
 % ==============================================================================
 % SEÇÃO 6: TAREFA 5 - EXPLICABILIDADE DA REDE
 % ==============================================================================
 \section{Tarefa 5: Explicabilidade de Predições}
 
-\pendente{Selecionar um caso específico (por exemplo, um estudante com alta probabilidade predita de evasão ou graduação) e explicá-lo por meio de propriedades da Rede Bayesiana:
-\begin{enumerate}
-    \item Análise do \textbf{Markov Blanket} do nó \texttt{Situacao\_Final} (pais, filhos e co-pais que tornam o alvo condicionalmente independente das demais variáveis);
-    \item \textbf{Caminhos de influência} e d-separação que propagam a evidência até a variável-alvo;
-    \item \textbf{Análise de sensibilidade} e/ou \textbf{contrafactuais} (intervenções do tipo $do(X = x)$ avaliando qual mudança mínima reverteria a predição);
-    \item \textbf{Explicação em linguagem natural} sintetizando os fatores determinantes da inferência.
-\end{enumerate}}
+Para a análise de explicabilidade, escolheu-se um estudante real da base (registro nº 1476) com o perfil da terceira pergunta: adulto, ingresso pelo regime Maiores\_23 e turno noturno. Esse estudante teve aprovações baixas nos dois semestres, nota média no segundo semestre, mensalidades em dia e não era bolsista. A rede atribui a ele 53,5\% de probabilidade de evasão, 35,8\% de permanecer matriculado e 10,8\% de se graduar. A classe prevista, \texttt{Evadido}, coincide com o desfecho real. O caso foi escolhido por apresentar uma predição incerta, em que a classe vencedora tem pouco mais da metade da probabilidade, o que torna a explicação mais informativa do que um caso de alta confiança.
+
+\subsection{Markov Blanket e d-separação}
+
+O \textit{Markov blanket} de um nó é formado por seus pais, seus filhos e os outros pais de seus filhos (co-pais). Dado esse conjunto, o nó é condicionalmente independente de todas as demais variáveis da rede \citep{koller2009pgm}. Na rede aprendida (Figura~\ref{fig:mb}), o blanket de \texttt{Situacao\_Final} tem seis variáveis: os pais \texttt{Aprovacoes\_2Sem} e \texttt{Nota\_2Sem}; os filhos \texttt{Faixa\_Etaria}, \texttt{Bolsista} e \texttt{Mensalidades\_Em\_Dia}; e o co-pai \texttt{Aprovacoes\_1Sem}, que é pai de \texttt{Faixa\_Etaria}. \texttt{Faixa\_Etaria} também é co-pai, por ser pai de \texttt{Bolsista}. Diferentemente da rede elicitada, em que o alvo era uma folha, a rede aprendida atribui filhos ao alvo, e parte da evidência passa a atuar de forma diagnóstica.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/explic_markov_blanket.png}
+\caption{\textit{Markov blanket} de \texttt{Situacao\_Final} na rede aprendida.}
+\label{fig:mb}
+\end{figure}
+
+A propriedade foi verificada de duas formas. Pelo critério de d-separação, nenhuma das dez variáveis fora do blanket é d-conectada ao alvo quando o blanket é observado. Numericamente, a posterior calculada com as 16 evidências do estudante é idêntica à calculada apenas com as seis variáveis do blanket. Assim, gênero, área do curso, nota de admissão, condição de devedor e as demais variáveis não influenciam esta predição.
+
+\subsection{Decomposição da posterior}
+
+Pela fatoração da rede, a posterior do alvo dado o seu blanket é proporcional ao produto de quatro termos:
+\begin{equation}
+\begin{split}
+P(S \mid \text{MB}) \propto\; & P(S \mid \text{Aprov}_2, \text{Nota}_2)\, P(\text{Faixa} \mid \text{Aprov}_1, S) \\
+& \cdot P(\text{Bolsista} \mid \text{Faixa}, S)\, P(\text{Mensalidades} \mid S),
+\end{split}
+\end{equation}
+em que $S$ representa \texttt{Situacao\_Final}. A Tabela~\ref{tab:fatores} mostra o valor de cada termo para o estudante analisado e a Figura~\ref{fig:fatores} apresenta o logaritmo da razão entre os valores para \texttt{Evadido} e \texttt{Graduado}, que indica para qual classe cada termo empurra a predição.
+
+\begin{table}[H]
+\centering
+\caption{Fatores da posterior avaliados nas evidências do estudante nº 1476.}
+\label{tab:fatores}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Fator & Evadido & Graduado & Matriculado & $\log(E/G)$ \\
+\midrule
+$P(S \mid \text{Aprov}_2=\text{Baixo}, \text{Nota}_2=\text{Médio})$ & 0,388 & 0,210 & 0,402 & $+0,61$ \\
+$P(\text{Faixa}=\text{Adulto} \mid \text{Aprov}_1=\text{Baixo}, S)$ & 0,539 & 0,168 & 0,268 & $+1,17$ \\
+$P(\text{Bolsista}=\text{Não} \mid \text{Faixa}=\text{Adulto}, S)$ & 0,954 & 0,780 & 0,887 & $+0,20$ \\
+$P(\text{Mensalidades}=\text{Sim} \mid S)$ & 0,678 & 0,986 & 0,945 & $-0,38$ \\
+\midrule
+Produto normalizado (posterior) & 0,535 & 0,108 & 0,358 & $+1,60$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/explic_fatores.png}
+\caption{Contribuição de cada fator para a razão entre evasão e graduação. Valores positivos favorecem a evasão.}
+\label{fig:fatores}
+\end{figure}
+
+Considerando apenas o desempenho no segundo semestre, \texttt{Evadido} (38,8\%) e \texttt{Matriculado} (40,2\%) estariam praticamente empatados. O fator que desempata é a faixa etária: entre estudantes com aprovações baixas no primeiro semestre, ser adulto é muito mais frequente entre os evadidos (53,9\%) do que entre os matriculados (26,8\%) ou os graduados (16,8\%). A ausência de bolsa reforça levemente a evasão. Já as mensalidades em dia são o único fator contrário, pois a adimplência é mais comum entre graduados (98,6\%) do que entre evadidos (67,8\%).
+
+\subsection{Análise de sensibilidade}
+
+A sensibilidade foi avaliada de duas maneiras. Na primeira, retirou-se uma evidência por vez e recalculou-se a posterior. A retirada da informação sobre as mensalidades produz a maior variação, elevando a probabilidade de evasão para 76,5\% (+23,0 pontos percentuais), seguida pela nota do segundo semestre (70,4\%, +17,0 pontos percentuais). Remover qualquer variável fora do blanket não altera o resultado, conforme previsto pela d-separação. Um caso interessante é \texttt{Faixa\_Etaria}: apesar de pertencer ao blanket, sua remoção praticamente não altera a predição, porque seus filhos, como \texttt{Modo\_Ingresso} $=$ Maiores\_23, continuam observados e informam à rede que o estudante é adulto.
+
+Na segunda, variou-se o estado de cada variável do blanket mantendo as demais fixas (Figura~\ref{fig:sensibilidade}). As maiores amplitudes ocorrem nas mensalidades (de 53,5\% para 92,0\% com atraso) e na nota do segundo semestre (82,9\% com nota baixa). Há um resultado contraintuitivo: com aprovações baixas, nota alta no segundo semestre resulta em evasão ligeiramente maior que nota média (56,4\% contra 53,5\%). O efeito já aparece nos dados, em que 41,0\% dos 166 estudantes com essa combinação evadiram, contra 38,8\% dos 433 com nota média, e pode refletir estudantes que cursaram poucas disciplinas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/explic_sensibilidade.png}
+\caption{Probabilidade de evasão ao alterar o estado de cada variável do blanket, mantendo as demais fixas. O ponto em destaque é o valor real do estudante.}
+\label{fig:sensibilidade}
+\end{figure}
+
+Por fim, buscou-se a menor alteração nas variáveis que podem mudar ao longo do curso capaz de modificar a classe prevista. A faixa etária foi excluída dessa busca. Uma única mudança é suficiente: com aprovações médias no segundo semestre, a classe mais provável passa a ser \texttt{Graduado} (54,6\%), e a evasão cai para 21,9\%. Ser bolsista ou ter aprovações altas no primeiro semestre levaria a predição para \texttt{Matriculado}. Essas comparações são observacionais: descrevem estudantes que apresentam esses valores, e não o efeito de forçar a mudança neste estudante.
+
+\subsection{Caminhos de influência}
+
+Para analisar como a evidência se propaga, considerou-se o cenário de ingresso da terceira pergunta, em que apenas \texttt{Faixa\_Etaria}, \texttt{Modo\_Ingresso} e \texttt{Turno} são conhecidos. Para cada evidência, foram enumerados os caminhos de até cinco arestas até o alvo e verificado se estão ativos dadas as outras duas evidências. Um caminho é bloqueado por um nó observado que não seja colisor, ou por um colisor sem descendentes observados \citep{koller2009pgm}.
+
+A \texttt{Faixa\_Etaria} tem ligação direta com o alvo, enquanto os caminhos mais curtos de \texttt{Modo\_Ingresso} e \texttt{Turno} passam por ela. Como a faixa etária está observada, esses caminhos ficam bloqueados. Restam ao turno apenas quatro caminhos ativos, todos longos e passando por \texttt{Area\_Curso} $\leftarrow$ \texttt{Aprovacoes\_2Sem} $\rightarrow$ \texttt{Situacao\_Final}. Consequentemente, retirar a informação do turno altera a probabilidade de evasão em apenas 0,3 ponto percentual, e retirar o modo de ingresso, em 4,1 pontos. Esse resultado explica a diferença observada na Tarefa~4: a rede aprendida não relaciona o turno e o modo de ingresso diretamente ao desfecho e, por isso, não captura o efeito específico desse subgrupo, superestimando a evasão (56,9\% contra 46,3\% observados).
+
+\subsection{Observação \textit{versus} intervenção}
+
+A probabilidade condicional $P(Y \mid X=x)$ responde à pergunta ``entre os estudantes com $X=x$, quantos evadem?''. A probabilidade intervencional $P(Y \mid do(X=x))$ responde a ``se $X$ fosse fixado em $x$, quantos evadiriam?'', e é calculada removendo as arestas que chegam a $X$ e ajustando pelos fatores de confusão por meio do critério \textit{backdoor} \citep{pearl2009causality}. A Tabela~\ref{tab:intervencoes} compara as duas quantidades nas redes aprendida e elicitada.
+
+\begin{table}[H]
+\centering
+\caption{Comparação entre observar e intervir nas redes aprendida (HC) e elicitada.}
+\label{tab:intervencoes}
+\small
+\begin{tabular}{llrr}
+\toprule
+Rede & Consulta & Observar & Intervir \\
+\midrule
+HC & $P(\text{Graduado} \mid \texttt{Aprovacoes\_2Sem}=\text{Alto})$ & 0,820 & 0,680 \\
+HC & $P(\text{Evadido} \mid \texttt{Mensalidades\_Em\_Dia}=\text{Não})$ & 0,861 & 0,321 \\
+Elicitada & $P(\text{Graduado} \mid \texttt{Aprovacoes\_2Sem}=\text{Alto})$ & 0,765 & 0,734 \\
+Elicitada & $P(\text{Evadido} \mid \texttt{Mensalidades\_Em\_Dia}=\text{Não})$ & 0,654 & 0,639 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/explic_intervencoes.png}
+\caption{Probabilidades obtidas ao observar e ao intervir nas variáveis da Tabela~\ref{tab:intervencoes}.}
+\label{fig:intervencoes}
+\end{figure}
+
+Na rede aprendida, observar aprovações altas no segundo semestre resulta em 82,0\% de graduação, enquanto intervir resulta em 68,0\%. A diferença decorre de \texttt{Nota\_2Sem}, que influencia tanto as aprovações quanto o desfecho e é o conjunto de ajuste \textit{backdoor}. O caso das mensalidades é mais marcante. Como a rede aprendida orienta a aresta no sentido \texttt{Situacao\_Final} $\rightarrow$ \texttt{Mensalidades\_Em\_Dia}, as mensalidades não são ancestrais do alvo e intervir sobre elas não altera a evasão, que permanece em 32,1\%, igual à priori. Na rede elicitada, em que o atraso precede o desfecho, a mesma intervenção eleva a evasão de 27,5\% (adimplentes) para 63,9\% (inadimplentes).
+
+As duas respostas são compatíveis com os dados. Ao converter a rede aprendida em seu grafo parcialmente dirigido (CPDAG), as arestas entre o alvo e \texttt{Aprovacoes\_2Sem}, \texttt{Nota\_2Sem} e \texttt{Mensalidades\_Em\_Dia} ficam sem orientação, ou seja, o BIC não distingue os dois sentidos. Portanto, a pergunta causal sobre o efeito da adimplência não pode ser respondida apenas com os dados: depende do conhecimento do domínio, como o representado na estrutura elicitada. Por isso, as respostas às perguntas de interesse foram tratadas como associações.
+
+\subsection{Explicação em linguagem natural}
+
+Para facilitar a comunicação do resultado a gestores educacionais, implementou-se uma função que gera automaticamente uma explicação textual a partir das quantidades calculadas nas seções anteriores (posterior, fatores, sensibilidade e menor mudança). O texto produzido para o estudante analisado é reproduzido a seguir.
+
+\begin{quote}
+\small
+O estudante nº 1476 é um adulto que ingressou pelo regime Maiores\_23 e estuda no turno noturno. A rede estima 53,5\% de chance de evasão, 35,8\% de continuar matriculado e 10,8\% de se graduar. A classe mais provável é ``Evadido'', que coincide com o desfecho real. Na população inteira, a evasão é de 32,1\%.
+
+Das 16 evidências disponíveis, só 6 alteram a predição, e todas pertencem ao Markov blanket do alvo. As demais são d-separadas de \texttt{Situacao\_Final} por esse conjunto e poderiam ter qualquer valor sem mudar o resultado.
+
+Empurram a predição para a evasão, do fator mais forte para o mais fraco: \texttt{Faixa\_Etaria} = Adulto (entre os evadidos com \texttt{Aprovacoes\_1Sem} = Baixo, 53,9\% têm esse valor; entre os graduados com \texttt{Aprovacoes\_1Sem} = Baixo, 16,8\%); o desempenho no 2º semestre (\texttt{Aprovacoes\_2Sem} = Baixo, \texttt{Nota\_2Sem} = Medio), para o qual a CPT do alvo dá 38,8\% de evasão e 21,0\% de graduação; \texttt{Bolsista} = Nao (entre os evadidos com \texttt{Faixa\_Etaria} = Adulto, 95,4\% têm esse valor; entre os graduados com \texttt{Faixa\_Etaria} = Adulto, 78,0\%).
+
+Pesam contra a evasão: \texttt{Mensalidades\_Em\_Dia} = Sim (entre os evadidos, 67,8\% têm esse valor; entre os graduados, 98,6\%).
+
+Se não soubéssemos que \texttt{Mensalidades\_Em\_Dia} = Sim, a probabilidade de evasão passaria a 76,5\% (+23,0 p.p.), a maior variação entre as evidências.
+
+A menor mudança que altera a classe prevista é \texttt{Aprovacoes\_2Sem}: Baixo $\rightarrow$ Medio, que leva a predição para ``Graduado'' (evasão de 21,9\%). Essa comparação é observacional: descreve estudantes com esse perfil, não garante o efeito de uma intervenção.
+\end{quote}
+
+O texto é gerado por regras fixas a partir dos resultados numéricos, e não por um modelo de linguagem. Desse modo, cada afirmação corresponde diretamente a uma quantidade calculada pela rede e pode ser conferida no \textit{notebook} anexo.
 
 % ==============================================================================
 % SEÇÃO 7: CONCLUSÃO
 % ==============================================================================
 \section{Conclusão}
 
-\pendente{Sintetizar os principais achados do trabalho: adequação das Redes Bayesianas ao domínio educacional, impacto do pré-processamento e da discretização por quantis, convergências entre conhecimento de domínio e aprendizado automático, e utilidade prática das inferências e explicações para políticas de retenção estudantil.}
+Este trabalho percorreu o ciclo completo de modelagem com redes bayesianas aplicado à evasão e ao sucesso acadêmico no ensino superior: seleção e discretização das variáveis, elicitação manual da estrutura, aprendizado estrutural, estimação de parâmetros, inferência e explicação de predições. O domínio mostrou-se adequado a esse tipo de modelo, pois combina variáveis categóricas naturais com uma estrutura de dependência plausível, em que fatores demográficos, de ingresso e financeiros se relacionam com o desempenho acadêmico e, por meio dele, com o desfecho.
+
+O pré-processamento teve papel central nos resultados. A discretização em tercis produziu estados equilibrados e evitou configurações de pais vazias, o que, junto com o limite de dois pais por nó encontrado pelo Hill-Climbing, fez com que todas as CPTs fossem estimadas a partir de dados observados. Em contrapartida, a discretização reduz a resolução das variáveis acadêmicas: a faixa \texttt{Baixo} das notas semestrais reúne tanto estudantes com desempenho fraco quanto aqueles sem avaliação no período, e parte da informação contida nos valores contínuos é perdida.
+
+A comparação entre a estrutura elicitada e as aprendidas indicou convergência na cadeia acadêmica, que liga aprovações e notas dos dois semestres ao desfecho, e divergência principalmente na orientação das arestas. O Hill-Climbing obteve o maior BIC com menos parâmetros que a rede manual, mas orientou do desfecho para variáveis como faixa etária, condição de bolsista e adimplência. A análise de intervenções da Tarefa~5 mostrou que essas orientações não são irrelevantes: a aresta entre o desfecho e as mensalidades é reversível na classe de equivalência, e as duas redes, igualmente compatíveis com os dados, dão respostas opostas sobre o efeito de uma intervenção na adimplência. Esse resultado evidencia que o conhecimento do domínio continua necessário quando a pergunta é causal, e não apenas preditiva.
+
+Como modelo preditivo, a rede obteve acurácia de 73,4\% em validação cruzada, contra 49,9\% da classe majoritária, e respondeu às três perguntas de interesse de forma coerente com as frequências observadas. O desempenho no primeiro semestre e a situação financeira foram os sinais de risco mais fortes: estudantes com mensalidades atrasadas e desempenho inicial baixo têm probabilidade estimada de evasão de 94,0\%. Para o perfil de ingresso não tradicional, o bom aproveitamento inicial reduziu a evasão estimada de 56,9\% para 14,4\%. A condição de bolsista esteve associada a uma probabilidade de graduação mais de 30 pontos percentuais maior em todos os estratos analisados, embora a estrutura aprendida não permita interpretar essa diferença como efeito da bolsa.
+
+A principal vantagem observada em relação a modelos de caixa-preta foi a explicabilidade. Para o estudante analisado na Tarefa~5, foi possível identificar exatamente quais seis variáveis determinam a predição, decompor a probabilidade em fatores das CPTs, quantificar a influência de cada evidência e indicar a menor mudança capaz de alterar a classe prevista. A análise de caminhos também explicou por que a rede superestima a evasão de estudantes adultos do turno noturno: o turno e o modo de ingresso não têm ligação direta com o desfecho na estrutura aprendida, e sua influência é bloqueada pela faixa etária.
+
+Do ponto de vista prático, esses resultados sugerem que políticas de retenção podem priorizar o acompanhamento ao fim do primeiro semestre, combinando indicadores acadêmicos e financeiros, momento em que a rede já distingue com boa margem os estudantes em risco. Como trabalhos futuros, destacam-se a avaliação de outras estratégias de discretização, a imposição de restrições temporais ao aprendizado estrutural para evitar arestas que partem do desfecho, e a comparação do poder preditivo da rede com classificadores de referência, como regressão logística e árvores de decisão.
 
 % ==============================================================================
 % REFERÊNCIAS BIBLIOGRÁFICAS
