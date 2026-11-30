@@ -1,0 +1,17 @@
+no,pais,configuracoes,configuracoes_observadas,menor_contagem,configuracao_mais_rara
+Deslocado,"Modo_Ingresso, Turno",8,8,17,Especial_Diploma_Outro / Noturno
+Situacao_Final,"Aprovacoes_2Sem, Nota_2Sem",9,9,34,Alto / Baixo
+Genero,"Aprovacoes_2Sem, Area_Curso",12,12,45,Alto / Engenharia_Agrarias
+Aprovacoes_2Sem,"Aprovacoes_1Sem, Nota_2Sem",9,9,46,Alto / Baixo
+Area_Curso,"Aprovacoes_2Sem, Modo_Ingresso",12,12,54,Alto / Especial_Diploma_Outro
+Taxa_Desemprego,"Deslocado, Escolaridade_Mae",8,8,61,Sim / Desconhecido
+Aprovacoes_1Sem,"Nota_1Sem, Nota_2Sem",9,9,68,Baixo / Alto
+Nota_Admissao,"Modo_Ingresso, Nota_1Sem",12,12,77,Especial_Diploma_Outro / Baixo
+Faixa_Etaria,"Aprovacoes_1Sem, Situacao_Final",9,9,79,Alto / Matriculado
+Devedor,"Area_Curso, Mensalidades_Em_Dia",8,8,80,Saude / Nao
+Turno,"Area_Curso, Faixa_Etaria",12,12,133,Engenharia_Agrarias / Jovem_Adulto
+Escolaridade_Mae,"Bolsista, Faixa_Etaria",6,6,152,Sim / Adulto
+Modo_Ingresso,"Aprovacoes_1Sem, Faixa_Etaria",9,9,165,Alto / Jovem_Adulto
+Bolsista,"Faixa_Etaria, Situacao_Final",9,9,216,Adulto / Matriculado
+Mensalidades_Em_Dia,Situacao_Final,3,3,794,Matriculado
+Nota_2Sem,Nota_1Sem,3,3,1404,Alto
