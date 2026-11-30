@@ -1,0 +1,93 @@
+evidencia,caminho,comprimento,ativo,bloqueado_em
+Faixa_Etaria,Faixa_Etaria ← Situacao_Final,1,True,
+Faixa_Etaria,Faixa_Etaria ← Aprovacoes_1Sem → Aprovacoes_2Sem → Situacao_Final,3,True,
+Faixa_Etaria,Faixa_Etaria ← Aprovacoes_1Sem ← Nota_2Sem → Situacao_Final,3,True,
+Faixa_Etaria,Faixa_Etaria ← Aprovacoes_1Sem → Aprovacoes_2Sem ← Nota_2Sem → Situacao_Final,4,True,
+Faixa_Etaria,Faixa_Etaria ← Aprovacoes_1Sem ← Nota_1Sem → Nota_2Sem → Situacao_Final,4,True,
+Faixa_Etaria,Faixa_Etaria ← Aprovacoes_1Sem ← Nota_2Sem → Aprovacoes_2Sem → Situacao_Final,4,True,
+Faixa_Etaria,Faixa_Etaria → Modo_Ingresso ← Aprovacoes_1Sem → Aprovacoes_2Sem → Situacao_Final,4,True,
+Faixa_Etaria,Faixa_Etaria → Modo_Ingresso ← Aprovacoes_1Sem ← Nota_2Sem → Situacao_Final,4,True,
+Faixa_Etaria,Faixa_Etaria → Turno ← Area_Curso ← Aprovacoes_2Sem → Situacao_Final,4,True,
+Faixa_Etaria,Faixa_Etaria ← Aprovacoes_1Sem ← Nota_1Sem → Nota_2Sem → Aprovacoes_2Sem → Situacao_Final,5,True,
+Faixa_Etaria,Faixa_Etaria → Modo_Ingresso ← Aprovacoes_1Sem → Aprovacoes_2Sem ← Nota_2Sem → Situacao_Final,5,True,
+Faixa_Etaria,Faixa_Etaria → Modo_Ingresso ← Aprovacoes_1Sem ← Nota_1Sem → Nota_2Sem → Situacao_Final,5,True,
+Faixa_Etaria,Faixa_Etaria → Modo_Ingresso ← Aprovacoes_1Sem ← Nota_2Sem → Aprovacoes_2Sem → Situacao_Final,5,True,
+Faixa_Etaria,Faixa_Etaria → Turno ← Area_Curso ← Aprovacoes_2Sem ← Nota_2Sem → Situacao_Final,5,True,
+Faixa_Etaria,Faixa_Etaria → Bolsista ← Situacao_Final,2,False,Bolsista
+Faixa_Etaria,Faixa_Etaria → Escolaridade_Mae ← Bolsista ← Situacao_Final,3,False,Escolaridade_Mae
+Faixa_Etaria,Faixa_Etaria → Modo_Ingresso → Area_Curso ← Aprovacoes_2Sem → Situacao_Final,4,False,Modo_Ingresso
+Faixa_Etaria,Faixa_Etaria ← Aprovacoes_1Sem → Modo_Ingresso → Area_Curso ← Aprovacoes_2Sem → Situacao_Final,5,False,Modo_Ingresso
+Faixa_Etaria,Faixa_Etaria → Modo_Ingresso → Area_Curso ← Aprovacoes_2Sem ← Nota_2Sem → Situacao_Final,5,False,Modo_Ingresso
+Faixa_Etaria,Faixa_Etaria → Modo_Ingresso → Area_Curso → Devedor ← Mensalidades_Em_Dia ← Situacao_Final,5,False,Modo_Ingresso
+Faixa_Etaria,Faixa_Etaria → Modo_Ingresso → Area_Curso → Genero ← Aprovacoes_2Sem → Situacao_Final,5,False,Modo_Ingresso
+Faixa_Etaria,Faixa_Etaria → Modo_Ingresso → Nota_Admissao ← Nota_1Sem → Nota_2Sem → Situacao_Final,5,False,Modo_Ingresso
+Faixa_Etaria,Faixa_Etaria → Turno ← Area_Curso → Devedor ← Mensalidades_Em_Dia ← Situacao_Final,5,False,Devedor
+Faixa_Etaria,Faixa_Etaria → Turno ← Area_Curso → Genero ← Aprovacoes_2Sem → Situacao_Final,5,False,Genero
+Modo_Ingresso,Modo_Ingresso ← Aprovacoes_1Sem → Aprovacoes_2Sem → Situacao_Final,3,True,
+Modo_Ingresso,Modo_Ingresso ← Aprovacoes_1Sem → Faixa_Etaria ← Situacao_Final,3,True,
+Modo_Ingresso,Modo_Ingresso ← Aprovacoes_1Sem ← Nota_2Sem → Situacao_Final,3,True,
+Modo_Ingresso,Modo_Ingresso → Area_Curso ← Aprovacoes_2Sem → Situacao_Final,3,True,
+Modo_Ingresso,Modo_Ingresso ← Aprovacoes_1Sem → Aprovacoes_2Sem ← Nota_2Sem → Situacao_Final,4,True,
+Modo_Ingresso,Modo_Ingresso ← Aprovacoes_1Sem ← Nota_1Sem → Nota_2Sem → Situacao_Final,4,True,
+Modo_Ingresso,Modo_Ingresso ← Aprovacoes_1Sem ← Nota_2Sem → Aprovacoes_2Sem → Situacao_Final,4,True,
+Modo_Ingresso,Modo_Ingresso → Area_Curso ← Aprovacoes_2Sem ← Nota_2Sem → Situacao_Final,4,True,
+Modo_Ingresso,Modo_Ingresso ← Aprovacoes_1Sem ← Nota_1Sem → Nota_2Sem → Aprovacoes_2Sem → Situacao_Final,5,True,
+Modo_Ingresso,Modo_Ingresso → Area_Curso ← Aprovacoes_2Sem ← Aprovacoes_1Sem → Faixa_Etaria ← Situacao_Final,5,True,
+Modo_Ingresso,Modo_Ingresso → Area_Curso ← Aprovacoes_2Sem ← Aprovacoes_1Sem ← Nota_2Sem → Situacao_Final,5,True,
+Modo_Ingresso,Modo_Ingresso ← Faixa_Etaria ← Situacao_Final,2,False,Faixa_Etaria
+Modo_Ingresso,Modo_Ingresso ← Faixa_Etaria → Bolsista ← Situacao_Final,3,False,Faixa_Etaria
+Modo_Ingresso,Modo_Ingresso ← Aprovacoes_1Sem → Faixa_Etaria → Bolsista ← Situacao_Final,4,False,Faixa_Etaria
+Modo_Ingresso,Modo_Ingresso ← Faixa_Etaria ← Aprovacoes_1Sem → Aprovacoes_2Sem → Situacao_Final,4,False,Faixa_Etaria
+Modo_Ingresso,Modo_Ingresso ← Faixa_Etaria ← Aprovacoes_1Sem ← Nota_2Sem → Situacao_Final,4,False,Faixa_Etaria
+Modo_Ingresso,Modo_Ingresso ← Faixa_Etaria → Escolaridade_Mae ← Bolsista ← Situacao_Final,4,False,Faixa_Etaria
+Modo_Ingresso,Modo_Ingresso → Area_Curso → Devedor ← Mensalidades_Em_Dia ← Situacao_Final,4,False,Devedor
+Modo_Ingresso,Modo_Ingresso → Area_Curso → Genero ← Aprovacoes_2Sem → Situacao_Final,4,False,Genero
+Modo_Ingresso,Modo_Ingresso → Area_Curso → Turno ← Faixa_Etaria ← Situacao_Final,4,False,Faixa_Etaria
+Modo_Ingresso,Modo_Ingresso → Deslocado ← Turno ← Faixa_Etaria ← Situacao_Final,4,False,Deslocado
+Modo_Ingresso,Modo_Ingresso → Nota_Admissao ← Nota_1Sem → Nota_2Sem → Situacao_Final,4,False,Nota_Admissao
+Modo_Ingresso,Modo_Ingresso ← Aprovacoes_1Sem → Faixa_Etaria → Escolaridade_Mae ← Bolsista ← Situacao_Final,5,False,Faixa_Etaria
+Modo_Ingresso,Modo_Ingresso ← Faixa_Etaria ← Aprovacoes_1Sem → Aprovacoes_2Sem ← Nota_2Sem → Situacao_Final,5,False,Faixa_Etaria
+Modo_Ingresso,Modo_Ingresso ← Faixa_Etaria ← Aprovacoes_1Sem ← Nota_1Sem → Nota_2Sem → Situacao_Final,5,False,Faixa_Etaria
+Modo_Ingresso,Modo_Ingresso ← Faixa_Etaria ← Aprovacoes_1Sem ← Nota_2Sem → Aprovacoes_2Sem → Situacao_Final,5,False,Faixa_Etaria
+Modo_Ingresso,Modo_Ingresso ← Faixa_Etaria → Turno ← Area_Curso ← Aprovacoes_2Sem → Situacao_Final,5,False,Faixa_Etaria
+Modo_Ingresso,Modo_Ingresso → Area_Curso → Genero ← Aprovacoes_2Sem ← Nota_2Sem → Situacao_Final,5,False,Genero
+Modo_Ingresso,Modo_Ingresso → Area_Curso → Turno ← Faixa_Etaria → Bolsista ← Situacao_Final,5,False,Faixa_Etaria
+Modo_Ingresso,Modo_Ingresso → Deslocado ← Turno ← Faixa_Etaria → Bolsista ← Situacao_Final,5,False,Deslocado
+Modo_Ingresso,Modo_Ingresso → Deslocado ← Turno ← Area_Curso ← Aprovacoes_2Sem → Situacao_Final,5,False,Deslocado
+Modo_Ingresso,Modo_Ingresso → Deslocado → Taxa_Desemprego ← Escolaridade_Mae ← Faixa_Etaria ← Situacao_Final,5,False,Taxa_Desemprego
+Modo_Ingresso,Modo_Ingresso → Deslocado → Taxa_Desemprego ← Escolaridade_Mae ← Bolsista ← Situacao_Final,5,False,Taxa_Desemprego
+Modo_Ingresso,Modo_Ingresso → Nota_Admissao ← Nota_1Sem → Aprovacoes_1Sem → Aprovacoes_2Sem → Situacao_Final,5,False,Nota_Admissao
+Modo_Ingresso,Modo_Ingresso → Nota_Admissao ← Nota_1Sem → Aprovacoes_1Sem → Faixa_Etaria ← Situacao_Final,5,False,Nota_Admissao
+Modo_Ingresso,Modo_Ingresso → Nota_Admissao ← Nota_1Sem → Aprovacoes_1Sem ← Nota_2Sem → Situacao_Final,5,False,Nota_Admissao
+Modo_Ingresso,Modo_Ingresso → Nota_Admissao ← Nota_1Sem → Nota_2Sem → Aprovacoes_2Sem → Situacao_Final,5,False,Nota_Admissao
+Turno,Turno ← Area_Curso ← Aprovacoes_2Sem → Situacao_Final,3,True,
+Turno,Turno ← Area_Curso ← Aprovacoes_2Sem ← Nota_2Sem → Situacao_Final,4,True,
+Turno,Turno ← Area_Curso ← Aprovacoes_2Sem ← Aprovacoes_1Sem → Faixa_Etaria ← Situacao_Final,5,True,
+Turno,Turno ← Area_Curso ← Aprovacoes_2Sem ← Aprovacoes_1Sem ← Nota_2Sem → Situacao_Final,5,True,
+Turno,Turno ← Faixa_Etaria ← Situacao_Final,2,False,Faixa_Etaria
+Turno,Turno ← Faixa_Etaria → Bolsista ← Situacao_Final,3,False,Faixa_Etaria
+Turno,Turno ← Faixa_Etaria ← Aprovacoes_1Sem → Aprovacoes_2Sem → Situacao_Final,4,False,Faixa_Etaria
+Turno,Turno ← Faixa_Etaria ← Aprovacoes_1Sem ← Nota_2Sem → Situacao_Final,4,False,Faixa_Etaria
+Turno,Turno ← Faixa_Etaria → Escolaridade_Mae ← Bolsista ← Situacao_Final,4,False,Faixa_Etaria
+Turno,Turno ← Area_Curso ← Modo_Ingresso ← Faixa_Etaria ← Situacao_Final,4,False,Modo_Ingresso
+Turno,Turno ← Area_Curso → Devedor ← Mensalidades_Em_Dia ← Situacao_Final,4,False,Devedor
+Turno,Turno ← Area_Curso → Genero ← Aprovacoes_2Sem → Situacao_Final,4,False,Genero
+Turno,Turno → Deslocado ← Modo_Ingresso ← Faixa_Etaria ← Situacao_Final,4,False,Deslocado
+Turno,Turno ← Faixa_Etaria ← Aprovacoes_1Sem → Aprovacoes_2Sem ← Nota_2Sem → Situacao_Final,5,False,Faixa_Etaria
+Turno,Turno ← Faixa_Etaria ← Aprovacoes_1Sem ← Nota_1Sem → Nota_2Sem → Situacao_Final,5,False,Faixa_Etaria
+Turno,Turno ← Faixa_Etaria ← Aprovacoes_1Sem ← Nota_2Sem → Aprovacoes_2Sem → Situacao_Final,5,False,Faixa_Etaria
+Turno,Turno ← Faixa_Etaria → Modo_Ingresso ← Aprovacoes_1Sem → Aprovacoes_2Sem → Situacao_Final,5,False,Faixa_Etaria
+Turno,Turno ← Faixa_Etaria → Modo_Ingresso ← Aprovacoes_1Sem ← Nota_2Sem → Situacao_Final,5,False,Faixa_Etaria
+Turno,Turno ← Faixa_Etaria → Modo_Ingresso → Area_Curso ← Aprovacoes_2Sem → Situacao_Final,5,False,Faixa_Etaria
+Turno,Turno ← Area_Curso ← Modo_Ingresso ← Aprovacoes_1Sem → Aprovacoes_2Sem → Situacao_Final,5,False,Modo_Ingresso
+Turno,Turno ← Area_Curso ← Modo_Ingresso ← Aprovacoes_1Sem → Faixa_Etaria ← Situacao_Final,5,False,Modo_Ingresso
+Turno,Turno ← Area_Curso ← Modo_Ingresso ← Aprovacoes_1Sem ← Nota_2Sem → Situacao_Final,5,False,Modo_Ingresso
+Turno,Turno ← Area_Curso ← Modo_Ingresso ← Faixa_Etaria → Bolsista ← Situacao_Final,5,False,Modo_Ingresso
+Turno,Turno ← Area_Curso → Genero ← Aprovacoes_2Sem ← Nota_2Sem → Situacao_Final,5,False,Genero
+Turno,Turno → Deslocado ← Modo_Ingresso ← Aprovacoes_1Sem → Aprovacoes_2Sem → Situacao_Final,5,False,Deslocado
+Turno,Turno → Deslocado ← Modo_Ingresso ← Aprovacoes_1Sem → Faixa_Etaria ← Situacao_Final,5,False,Deslocado
+Turno,Turno → Deslocado ← Modo_Ingresso ← Aprovacoes_1Sem ← Nota_2Sem → Situacao_Final,5,False,Deslocado
+Turno,Turno → Deslocado ← Modo_Ingresso ← Faixa_Etaria → Bolsista ← Situacao_Final,5,False,Deslocado
+Turno,Turno → Deslocado ← Modo_Ingresso → Area_Curso ← Aprovacoes_2Sem → Situacao_Final,5,False,Deslocado
+Turno,Turno → Deslocado → Taxa_Desemprego ← Escolaridade_Mae ← Faixa_Etaria ← Situacao_Final,5,False,Taxa_Desemprego
+Turno,Turno → Deslocado → Taxa_Desemprego ← Escolaridade_Mae ← Bolsista ← Situacao_Final,5,False,Taxa_Desemprego

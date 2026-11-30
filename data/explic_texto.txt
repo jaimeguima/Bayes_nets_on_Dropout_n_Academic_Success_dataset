@@ -1,0 +1,11 @@
+O estudante nº 1476 é um adulto que ingressou pelo regime Maiores_23 e estuda no turno noturno. A rede estima 53,5% de chance de evasão, 35,8% de continuar matriculado e 10,8% de se graduar. A classe mais provável é "Evadido", que coincide com o desfecho real. Na população inteira, a evasão é de 32,1%.
+
+Das 16 evidências disponíveis, só 6 alteram a predição, e todas pertencem ao Markov blanket do alvo. As demais são d-separadas de Situacao_Final por esse conjunto e poderiam ter qualquer valor sem mudar o resultado.
+
+Empurram a predição para a evasão, do fator mais forte para o mais fraco: Faixa_Etaria = Adulto (entre os evadidos com Aprovacoes_1Sem = Baixo, 53,9% têm esse valor; entre os graduados com Aprovacoes_1Sem = Baixo, 16,8%); o desempenho no 2º semestre (Aprovacoes_2Sem = Baixo, Nota_2Sem = Medio), para o qual a CPT do alvo dá 38,8% de evasão e 21,0% de graduação; Bolsista = Nao (entre os evadidos com Faixa_Etaria = Adulto, 95,4% têm esse valor; entre os graduados com Faixa_Etaria = Adulto, 78,0%).
+
+Pesam contra a evasão: Mensalidades_Em_Dia = Sim (entre os evadidos, 67,8% têm esse valor; entre os graduados, 98,6%).
+
+Se não soubéssemos que Mensalidades_Em_Dia = Sim, a probabilidade de evasão passaria a 76,5% (+23,0 p.p.), a maior variação entre as evidências.
+
+A menor mudança que altera a classe prevista é Aprovacoes_2Sem: Baixo → Medio, que leva a predição para "Graduado" (evasão de 21,9%). Essa comparação é observacional: descreve estudantes com esse perfil, não garante o efeito de uma intervenção.
